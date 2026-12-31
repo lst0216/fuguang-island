@@ -65,13 +65,13 @@ Xbox 手柄全键映射（LB/RB/十字键/ABXY/LT/RT/L3/R3/START/BACK），只�
 
 ## 下载与安装
 
-前往 **[Releases](https://github.com/lst0216/fuguang-island/releases/latest)** 下载 v1.4.2 附件（安装包超过 100MB，放在 Release 附件里而不是源码目录）：
+前往 **[Releases](https://github.com/lst0216/fuguang-island/releases/latest)** 下载 v1.4.2 附件（GitHub 会把中文文件名转成下划线，因此 Release 附件采用英文文件名并配中文标签说明，下载后解压内部结构不变；软件内「导入更新包」直接选下载的 zip 即可识别）：
 
 | 文件 | 适合谁 | 用法 |
 |---|---|---|
-| `浮光岛_v1.4.2_普通安装包.zip` | **绝大多数用户（推荐）** | 完整解压 → 双击 `浮光岛.exe` 直接运行（免装 .NET）；或双击 `一键安装或免重装升级.bat` 自动安装/升级 |
-| `浮光岛_v1.4.2_Skill安装包_免费分享.zip` | 想用 AI 助手自动安装/管理的人 | 解压出 `浮光岛Skill` 文件夹交给支持 Skill 的 AI 助手，内含 `SKILL.md` 与 `scripts/` |
-| `浮光岛_v1.4.2_开源源码包.zip` | 想改代码或自己编译的人 | 解压得到 `source/` 与编译脚本，配合 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) 构建 |
+| `FuguangIsland_v1.4.2_Normal_Setup.zip`（普通安装包） | **绝大多数用户（推荐）** | 完整解压 → 双击 `浮光岛.exe` 直接运行（免装 .NET）；或双击 `一键安装或免重装升级.bat` 自动安装/升级 |
+| `FuguangIsland_v1.4.2_SKILL_Pack.zip`（Skill 安装包） | 想用 AI 助手自动安装/管理的人 | 解压出 `浮光岛Skill` 文件夹交给支持 Skill 的 AI 助手，内含 `SKILL.md` 与 `scripts/` |
+| `FuguangIsland_v1.4.2_Source_Code.zip`（开源源码包） | 想改代码或自己编译的人 | 解压得到 `source/` 与编译脚本，配合 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) 构建 |
 
 > Windows SmartScreen 提示说明：本软件为个人开源项目，可执行文件未购买商业代码签名证书。若系统弹出蓝色 SmartScreen 提示，点击「更多信息 → 仍要运行」即可；所有源码公开，也可自行编译。
 

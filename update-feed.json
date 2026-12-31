@@ -1,0 +1,6 @@
+{
+  "version": "1.4.2",
+  "url": "https://github.com/lst0216/fuguang-island/releases/download/v1.4.2/FuguangIsland_v1.4.2_Normal_Setup.zip",
+  "sha256": "9f285349f35c264a56a9a6e737888eb6003aa523710825d41cd92430dcb95eb0",
+  "notes": "浮光岛 v1.4.2：新增学习番茄钟/一键学习与分时段鼓励（固定文案、每日随机或 AI 生成自动兜底），移除消息抽屉，内置 GitHub 自动更新源。"
+}
