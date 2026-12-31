@@ -1,0 +1,880 @@
+﻿<Window x:Class="AuraIsland.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:AuraIsland.Ui"
+        xmlns:controls="clr-namespace:AuraIsland.Controls"
+        Title="浮光岛" Width="640" Height="860"
+        WindowStyle="None" AllowsTransparency="True" Background="{x:Null}"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
+        WindowStartupLocation="Manual" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal" KeyDown="Window_KeyDown">
+    <Window.Resources>
+        <ui:BoolToVisibilityConverter x:Key="BoolVis"/>
+        <ui:InverseBoolToVisibilityConverter x:Key="InvBoolVis"/>
+        <Style x:Key="DetailTabButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="2,0"/>
+            <Setter Property="Margin" Value="1,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PlainPillBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="3,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid x:Name="Host" Background="{x:Null}">
+        <Grid x:Name="IslandHost" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="26,14,26,0"
+              Background="Transparent" RenderTransformOrigin="0.5,0"
+              MouseEnter="Island_MouseEnter" MouseLeave="Island_MouseLeave" LostMouseCapture="IslandHost_LostMouseCapture"
+              MouseLeftButtonDown="Island_MouseLeftButtonDown" PreviewMouseLeftButtonUp="Island_MouseLeftButtonUp"
+              MouseMove="Island_MouseMove" MouseRightButtonUp="Island_MouseRightButtonUp">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="IslandTranslate" Y="0"/>
+            </Grid.RenderTransform>
+            <Grid.Effect>
+                <DropShadowEffect x:Name="IslandShadow" BlurRadius="28" ShadowDepth="8" Direction="270" Opacity="0.42" Color="Black"/>
+            </Grid.Effect>
+            <Border x:Name="Island" AutomationProperties.AutomationId="IslandBody" Width="360" Height="48" CornerRadius="24" BorderThickness="1"
+                    HorizontalAlignment="Center"
+                    Background="Transparent" ClipToBounds="True" SnapsToDevicePixels="True">
+                <Grid x:Name="IslandRoot" Background="Transparent">
+                    <!-- 背景图（DIY / 壁纸预览） -->
+                    <!-- 背景图（DIY / 壁纸预览 / Wallpaper Engine 实时小壁纸） -->
+                    <Grid x:Name="BgImageLayer" Visibility="Collapsed">
+                        <Image x:Name="BgImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"/>
+                        <Image x:Name="BgLiveImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False" Visibility="Collapsed"/>
+                        <Border x:Name="BgScrim" Background="#000000" Opacity="0.4" IsHitTestVisible="False"/>
+                    </Grid>
+                    <!-- 渐变底色 -->
+                    <Border x:Name="BgFallback" IsHitTestVisible="False" Panel.ZIndex="-1"/>
+                    <!-- v1.4.1：1:1 小壁纸窗下缘的柔和过渡与玻璃分隔线（仅展开小壁纸构图时可见，不参与布局占位） -->
+                    <Border x:Name="LiveMiniFrame" IsHitTestVisible="False" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                            Height="0" BorderThickness="0,0,0,1" BorderBrush="#38FFFFFF" Panel.ZIndex="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="#00000000" Offset="0"/>
+                                <GradientStop Color="#00000000" Offset="0.88"/>
+                                <GradientStop Color="#30000000" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Border x:Name="BgGlow" IsHitTestVisible="False">
+                        <Border.Background>
+                            <RadialGradientBrush Center="0.2,0.1" GradientOrigin="0.2,0.1" RadiusX="0.85" RadiusY="1.4">
+                                <GradientStop x:Name="GlowStop" Color="#447FB2FF" Offset="0"/>
+                                <GradientStop Color="#00000000" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Border x:Name="Sheen" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1">
+                                <GradientStop Color="#2BFFFFFF" Offset="0"/>
+                                <GradientStop Color="#10FFFFFF" Offset="0.28"/>
+                                <GradientStop Color="#03FFFFFF" Offset="0.52"/>
+                                <GradientStop Color="#10FFFFFF" Offset="0.78"/>
+                                <GradientStop Color="#1FFFFFFF" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <!-- 液态玻璃高光边 -->
+                    <Border x:Name="GlassRim" IsHitTestVisible="False" Margin="0.5" CornerRadius="23.5,23.5,0,0" BorderThickness="1,1.5,1,0" Visibility="Collapsed">
+                        <Border.BorderBrush>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#00FFFFFF" Offset="0"/>
+                                <GradientStop Color="#78FFFFFF" Offset="0.22"/>
+                                <GradientStop Color="#C8FFFFFF" Offset="0.5"/>
+                                <GradientStop Color="#78FFFFFF" Offset="0.78"/>
+                                <GradientStop Color="#00FFFFFF" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.BorderBrush>
+                    </Border>
+
+                    <!-- 收起态细线（横放为小横线，竖放为小竖线） -->
+                    <Border x:Name="PeekBar" Width="86" Height="6" CornerRadius="3" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="#CCFFFFFF" Visibility="Collapsed" IsHitTestVisible="False" Margin="0"/>
+                    <!-- 胶囊态（横向 / 竖向自适应切换） -->
+                    <Grid x:Name="PillLayer" Height="46" VerticalAlignment="Center" Background="Transparent" Cursor="Hand">
+                        <!-- 横向胶囊 -->
+                        <Grid x:Name="PillHGrid" Margin="13,0,12,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="PillWallpaperOrb" Grid.Column="0" Width="30" Height="30" CornerRadius="15" Margin="0,0,9,0" VerticalAlignment="Center"
+                                    BorderThickness="1" BorderBrush="#3DFFFFFF" Background="Transparent" Visibility="Collapsed" IsHitTestVisible="False">
+                                <Border x:Name="PillWallpaperOrbInner" Width="26" Height="26" CornerRadius="13" Background="#181A20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Image x:Name="PillWallpaperOrbImg" Stretch="Fill" HorizontalAlignment="Left" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                            </Border>
+                            <StackPanel x:Name="PillWeatherStack" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:WeatherGlyph x:Name="PillWeatherGlyph" Width="21" Height="21" Code="cloudy" Dark="True"/>
+                                <TextBlock x:Name="PillTemp" Text="—°" FontSize="14.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <Border x:Name="PillDivider" Grid.Column="2" Width="1" Height="15" Background="{DynamicResource DividerBrush}" Margin="9,0,9,0" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel x:Name="PillDateStack" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="PillDate" Text="12月25日 周五" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                    <Border x:Name="PillFestivalChip" Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="6,2" Margin="7,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PillFestival" Text="圣诞节" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel x:Name="PillMediaStack" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                                    <Border x:Name="PillVideoThumbBorder" Width="34" Height="20" CornerRadius="5" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}" ClipToBounds="True" Background="#141822">
+                                        <Grid>
+                                            <Image x:Name="PillVideoThumb" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="LowQuality" IsHitTestVisible="False"/>
+                                            <Border x:Name="PillVideoThumbFallback" Background="#1A1F2B">
+                                                <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="8" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <Border x:Name="PillArtBorder" Width="22" Height="22" CornerRadius="6" Visibility="Collapsed" Margin="0,0,6,0" VerticalAlignment="Center" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}"/>
+                                    <TextBlock x:Name="PillMusicNote" Text="♪" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,5,0" FontFamily="Segoe UI Symbol"/>
+                                    <StackPanel x:Name="PillMediaText" Orientation="Vertical" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PillTrack" Text="正在播放" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="112" HorizontalAlignment="Left"/>
+                                        <TextBlock x:Name="PillLyric" Text="" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="198" Margin="0,1,0,0" Visibility="Collapsed" HorizontalAlignment="Left" Cursor="Hand" MouseLeftButtonUp="PillLyric_MouseLeftButtonUp"/>
+                                    </StackPanel>
+                                    <ui:MediaWave x:Name="PillWave" Width="24" Height="18" Margin="6,0,0,0" VerticalAlignment="Center" Mode="bars" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel x:Name="PillDeviceStack" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                <Ellipse x:Name="PillDeviceDot" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <TextBlock x:Name="PillDeviceText" Text="未连接" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel x:Name="PillExtraStack" Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <Button x:Name="PillUsageBtn" Style="{StaticResource MiniChip}" Padding="8,1" Margin="0,0,5,0" Visibility="Collapsed" Click="PillUsageBtn_Click" ToolTip="今日屏幕活跃时长（点击直接打开屏幕统计与热力图）">
+                                    <TextBlock x:Name="PillUsageText" Text="0m" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button x:Name="PillStudyBtn" Style="{StaticResource MiniChip}" Padding="8,1" Margin="0,0,3,0" Visibility="Collapsed" Click="PillStudyBtn_Click" ToolTip="学习专注计时（点击打开学习页）">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="PillStudyText" Text="25:00" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="PillPetBtn" Style="{StaticResource PlainPillBtn}" Padding="1,0" Margin="2,0,0,0" Visibility="Collapsed" Click="PillPetBtn_Click" ToolTip="小灵宠（点开陪它玩、聊天或换形象）">
+                                    <Image x:Name="PillPetImage" Width="23" Height="23" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 竖向胶囊（贴边竖条，极简省电） -->
+                        <StackPanel x:Name="PillVStack" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,8,0,8" Width="62">
+                            <StackPanel x:Name="PillVWeatherStack" HorizontalAlignment="Center">
+                                <ui:WeatherGlyph x:Name="PillVWeatherGlyph" Width="21" Height="21" Code="cloudy" Dark="True" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="PillVTemp" Text="—°" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,2,0,0" TextAlignment="Center"/>
+                            </StackPanel>
+                            <Border x:Name="PillVDivider" Width="22" Height="1" Background="{DynamicResource DividerBrush}" Margin="0,6,0,6" HorizontalAlignment="Center"/>
+                            <StackPanel x:Name="PillVMediaStack" Visibility="Collapsed" HorizontalAlignment="Center">
+                                <Border x:Name="PillVVideoThumbBorder" Width="44" Height="25" CornerRadius="6" Margin="0,0,0,2" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}" ClipToBounds="True" Background="#141822" HorizontalAlignment="Center" Visibility="Collapsed">
+                                    <Grid>
+                                        <Image x:Name="PillVVideoThumb" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="LowQuality" IsHitTestVisible="False"/>
+                                        <Border x:Name="PillVVideoThumbFallback" Background="#1A1F2B">
+                                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <Border x:Name="PillVArtBorder" Width="28" Height="28" CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}" HorizontalAlignment="Center">
+                                    <Border x:Name="PillVArtInner" Width="26" Height="26" CornerRadius="6"/>
+                                </Border>
+                                <ui:MediaWave x:Name="PillVWave" Width="20" Height="14" Margin="0,3,0,0" Mode="bars" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="PillVLyric" Text="" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap" Width="52" MaxHeight="28" Margin="0,4,0,0" Visibility="Collapsed" Cursor="Hand" MouseLeftButtonUp="PillLyric_MouseLeftButtonUp"/>
+                            </StackPanel>
+                            <StackPanel x:Name="PillVDateStack" HorizontalAlignment="Center">
+                                <TextBlock x:Name="PillVDateText" Text="12/25" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextAlignment="Center" HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="PillVFestText" Text="" FontSize="9.5" Foreground="{DynamicResource AccentBrush}" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,2,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,7,0,0" VerticalAlignment="Center">
+                                <Ellipse x:Name="PillVDeviceDot" Width="5.5" Height="5.5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock x:Name="PillVDeviceText" Text="0" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 连接/鼓励提醒专用玻璃底衬：盖在壁纸与动态壁纸层之上、文字层之下，保证任何壁纸下文字都清晰 -->
+                    <Border x:Name="ToastBackdrop" Visibility="Collapsed" IsHitTestVisible="False"
+                            CornerRadius="{Binding CornerRadius, ElementName=Island}" Background="#F51B1C22"/>
+                    <!-- 连接提醒态 -->
+                    <Grid x:Name="ToastLayer" Visibility="Collapsed" Margin="20,15,20,17" Background="Transparent" Cursor="Hand">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <ui:DeviceGlyph x:Name="ToastGlyph" Grid.Column="0" Width="110" Height="78" Margin="0,0,8,0" VerticalAlignment="Center" AnimateOnLoad="False"/>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,0,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ToastKicker" Text="蓝牙设备已连接" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                <Border x:Name="ToastPreviewChip" Background="{DynamicResource AccentSoftBrush}" CornerRadius="7" Padding="7,2" Margin="8,0,0,0" Visibility="Collapsed">
+                                    <TextBlock Text="动效预览" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock x:Name="ToastName" Text="HONOR Earbuds Clip" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" MaxWidth="310" HorizontalAlignment="Left"/>
+                            <TextBlock x:Name="ToastSub" Text="HONOR · 真无线耳机" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,2,0,0"/>
+                            <StackPanel x:Name="ToastBatteryRow" Orientation="Horizontal" Margin="0,9,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <!-- 展开详情态 -->
+                    <StackPanel x:Name="DetailLayer" Visibility="Collapsed" Margin="14,12,14,12" Orientation="Vertical" Background="Transparent">
+                        <Grid Height="58">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ui:WeatherGlyph x:Name="DetailWeatherGlyph" Width="54" Height="54" Code="cloudy" Dark="True" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="DetailTemp" Grid.Column="1" Text="—°" FontSize="38" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            <StackPanel Grid.Column="2" Margin="16,2,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="DetailCondition" Text="天气加载中" FontSize="15.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <TextBlock x:Name="DetailCity" Text="本地" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    <TextBlock x:Name="DetailHumidity" Text=" · 湿度 —" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                </StackPanel>
+                                <TextBlock x:Name="DetailHighLow" Text="最高 —° · 最低 —°" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,-4,-6,0">
+                                <Button x:Name="BtnRefresh" Style="{StaticResource IconButton}" Content="&#xE72C;" ToolTip="刷新天气" Click="BtnRefresh_Click"/>
+                                <Button x:Name="BtnSettings" Style="{StaticResource IconButton}" Content="&#xE713;" ToolTip="设置" Click="BtnSettings_Click"/>
+                                <Button x:Name="BtnCollapse" Style="{StaticResource IconButton}" Content="&#xE70E;" ToolTip="收起" Click="BtnCollapse_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 一级导航：屏幕使用默认在最前，打开灵动岛一眼可见 -->
+                        <Border x:Name="DetailNavBar" Background="{DynamicResource ChipBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="13" Padding="4,4" Margin="0,6,0,0" ClipToBounds="True">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- 液态玻璃滑动指示器 -->
+                                <Border x:Name="NavGlassSlider" Grid.ColumnSpan="5" Height="30" CornerRadius="11" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" IsHitTestVisible="False" Panel.ZIndex="0" Visibility="Collapsed"/>
+                                <Button x:Name="TabUsageBtn" Grid.Column="0" Style="{StaticResource DetailTabButton}" Content="屏幕" Tag="usage" Click="DetailTab_Click"/>
+                                <Grid Grid.Column="1" Panel.ZIndex="2">
+                                    <Button x:Name="TabStudyBtn" Style="{StaticResource DetailTabButton}" Content="学习" Tag="study" Click="DetailTab_Click"/>
+                                </Grid>
+                                <Button x:Name="TabPetBtn" Grid.Column="2" Style="{StaticResource DetailTabButton}" Content="灵宠" Tag="pet" Click="DetailTab_Click"/>
+                                <Button x:Name="TabMediaBtn" Grid.Column="3" Style="{StaticResource DetailTabButton}" Content="媒体" Tag="media" Click="DetailTab_Click"/>
+                                <Button x:Name="TabDailyBtn" Grid.Column="4" Style="{StaticResource DetailTabButton}" Content="日常" Tag="daily" Click="DetailTab_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 常驻 Token 一行速览（不进设置就能看见今日用量与最近一笔） -->
+                        <Grid x:Name="TokenStrip" Margin="2,5,2,0" Height="24">
+                            <Button x:Name="TokenStripBtn" Style="{StaticResource PlainPillBtn}" HorizontalContentAlignment="Left" Click="TokenStrip_Click" ToolTip="点击查看 Token 账本明细与手动记账">
+                                <TextBlock x:Name="TokenStripText" Text="今日 Token 0 · 本地免 Key 0 消耗" FontSize="10.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Button>
+                            <Button Style="{StaticResource MiniChip}" HorizontalAlignment="Right" VerticalAlignment="Center" Content="预算/记账" FontSize="9.5" Padding="8,1" Click="BtnTokenSettings_Click" ToolTip="设置 Token 每日预算、单价与提醒"/>
+                        </Grid>
+
+                        <!-- 五个可滚动内容面板 -->
+                        <ScrollViewer x:Name="DetailTabScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="-2,0,-4,0" Padding="2,0,4,0" MaxHeight="540">
+                            <Grid>
+                                <!-- 1. 屏幕（最前排） -->
+                                <StackPanel x:Name="UsageHubPanel">
+                                    <controls:ScreenHubView x:Name="ScreenHub"/>
+                                </StackPanel>
+
+                                <!-- 2. 学习专注（取代已移除的消息通知） -->
+                                <StackPanel x:Name="StudyHubPanel" Visibility="Collapsed">
+                                    <controls:StudyHubView x:Name="StudyHub"/>
+                                </StackPanel>
+
+                                <!-- 3. 灵宠 -->
+                                <StackPanel x:Name="PetHubPanel" Visibility="Collapsed">
+                                    <controls:PetHubView x:Name="PetHub"/>
+                                </StackPanel>
+
+                                <!-- 4. 媒体（媒体控制 + 岛内小屏 + 应用堆叠 + 蓝牙设备） -->
+                                <StackPanel x:Name="MediaHubPanel" Visibility="Collapsed">
+                        <!-- 媒体与歌词（SMTC 系统媒体控制：Apple Music / 酷狗 / 网易云等，封面、黑胶、歌词与律动可自由选） -->
+                        <Border x:Name="MediaCard" Visibility="Collapsed" Background="{DynamicResource ChipBrush}" CornerRadius="14" Padding="12,10,12,8" Margin="0,8,0,0">
+                            <StackPanel>
+                                <!-- 1.2.6 岛内动态视频小窗：浏览器视频时直接挂在灵动岛详情卡里，低帧率抓帧、WGC 实时画面、可切独立小窗 -->
+                                <Border x:Name="InlineVideoHost" Visibility="Collapsed" Width="348" Height="231" CornerRadius="12" Margin="0,0,0,9" HorizontalAlignment="Center"
+                                        Background="#FF0B0E15" ClipToBounds="True" Cursor="Hand"
+                                        ToolTip="点画面或「独立小窗」切到独立视频小窗（可拖动、缩放、放大/还原、控制播放与字幕）；也可用下方按钮直接控制"
+                                        MouseLeftButtonUp="InlineVideoHost_MouseLeftButtonUp">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="35"/>
+                                            <RowDefinition Height="196"/>
+                                        </Grid.RowDefinitions>
+                                        <!-- 全不透明顶栏：状态徽标 + 独立小窗入口；同时盖住浏览器后台画中画窗口的顶栏，不露出网址栏 -->
+                                        <Grid Grid.Row="0" Background="#FF0B0E15">
+                                            <Border HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0" Background="#73000000" CornerRadius="8" Padding="7,3" IsHitTestVisible="False">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse x:Name="InlineVideoDot" Width="6" Height="6" Fill="#FF5B6B" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="InlineVideoBadgeText" Text="小窗预览" FontSize="9.5" FontWeight="SemiBold" Foreground="#F2FFFFFF" Margin="5,0,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Button x:Name="BtnInlineToWindow" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,7,0"
+                                                    Style="{StaticResource MiniChip}" Content="独立小窗" FontSize="10" Background="#66000000" ToolTip="切到独立视频小窗（可拖动 / 缩放 / 放大还原 / 暂停 / 音量 / 字幕）；打开后再点可收回岛内小屏" Click="BtnInlineToWindow_Click"/>
+                                        </Grid>
+                                        <!-- 视频画面区：画中画中继会和这里严格对齐，尺寸保持 348×196（近 16:9） -->
+                                        <Grid x:Name="InlineVideoArea" Grid.Row="1" Background="#FF0B0E15">
+                                            <Image x:Name="InlineVideoImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="LowQuality" IsHitTestVisible="False"/>
+                                            <Border x:Name="InlineVideoPlaceholder" Background="#E60B0E15" IsHitTestVisible="False">
+                                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="14,0">
+                                                    <TextBlock x:Name="InlineVideoPlaceholderTitle" Text="正在识别浏览器视频…" FontSize="12" FontWeight="SemiBold" Foreground="#F2FFFFFF" HorizontalAlignment="Center"/>
+                                                    <TextBlock x:Name="InlineVideoPlaceholderSub" Text="只抓取浏览器里的视频画面，不录音、不上传" FontSize="10" Foreground="#B8FFFFFF" Margin="0,4,0,0" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="300" TextAlignment="Center"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <!-- 岛内小屏固定控制条：不用进独立小窗也能暂停/音量/静音/字幕/回浏览器 -->
+                                            <Border VerticalAlignment="Bottom" Background="#99000000" Padding="5,4" IsHitTestVisible="True">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <Button x:Name="BtnInlinePlay" Style="{StaticResource MiniChip}" Content="暂停" FontSize="9.5" Padding="5,0" Margin="0,0,2,0" Click="BtnInlinePlay_Click" ToolTip="播放 / 暂停网页视频"/>
+                                                    <Button x:Name="BtnInlineVolDown" Style="{StaticResource MiniChip}" Content="−" FontSize="10" MinWidth="22" Padding="5,0" Margin="0,0,1,0" Click="BtnInlineVolDown_Click" ToolTip="调小系统音量 5%"/>
+                                                    <TextBlock x:Name="InlineVolText" Text="50%" FontSize="9.5" FontWeight="SemiBold" Foreground="#FFFFFFFF" VerticalAlignment="Center" MinWidth="32" TextAlignment="Center"/>
+                                                    <Button x:Name="BtnInlineVolUp" Style="{StaticResource MiniChip}" Content="＋" FontSize="10" MinWidth="22" Padding="5,0" Margin="1,0,2,0" Click="BtnInlineVolUp_Click" ToolTip="调大系统音量 5%"/>
+                                                    <Button x:Name="BtnInlineSub" Style="{StaticResource MiniChip}" Content="字幕开" FontSize="9.5" Padding="5,0" Margin="0,0,2,0" Click="BtnInlineSub_Click" ToolTip="开关浮光岛字幕同步（胶囊第二行）"/>
+                                                    <Button x:Name="BtnInlineMute" Style="{StaticResource MiniChip}" Content="静音" FontSize="9.5" Padding="5,0" Margin="0,0,2,0" Click="BtnInlineMute_Click" ToolTip="静音 / 取消静音"/>
+                                                    <Button x:Name="BtnInlineBack" Style="{StaticResource MiniChip}" Content="回浏览器" FontSize="9.5" Padding="5,0" Margin="0" Click="BtnInlineBack_Click" ToolTip="跳回正在播放的浏览器窗口"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                                <Grid MinHeight="66">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- 可点击封面（方封面 / 黑胶旋转唱片） -->
+                                    <Border x:Name="CoverHost" Grid.Column="0" Width="66" Height="66" Margin="0,0,11,0" VerticalAlignment="Center"
+                                            Cursor="Hand" ToolTip="点击封面播放 / 暂停" MouseLeftButtonDown="CoverHost_MouseLeftButtonDown" IsHitTestVisible="True">
+                                        <Grid Width="66" Height="66">
+                                            <!-- 方封面 -->
+                                            <Grid x:Name="ArtSquareHost" Width="62" Height="62">
+                                                <Border x:Name="ArtSquareBorder" CornerRadius="11" Background="#2A2D38" BorderThickness="1" BorderBrush="{DynamicResource BorderSoftBrush}"/>
+                                            </Grid>
+                                            <!-- 黑胶唱片 -->
+                                            <Grid x:Name="ArtVinylHost" Width="66" Height="66" Visibility="Collapsed">
+                                                <Grid x:Name="VinylRotor" Width="66" Height="66" RenderTransformOrigin="0.5,0.5">
+                                                    <Grid.RenderTransform>
+                                                        <RotateTransform x:Name="VinylRotate" Angle="0"/>
+                                                    </Grid.RenderTransform>
+                                                    <Ellipse Width="66" Height="66" Fill="#16171C" Stroke="#32343E" StrokeThickness="1"/>
+                                                    <Ellipse Width="58" Height="58" Fill="Transparent" Stroke="#24262E" StrokeThickness="1"/>
+                                                    <Ellipse Width="51" Height="51" Fill="Transparent" Stroke="#262832" StrokeThickness="1"/>
+                                                    <Ellipse Width="45" Height="45" Fill="Transparent" Stroke="#23252D" StrokeThickness="1"/>
+                                                    <Ellipse x:Name="VinylLabelEllipse" Width="36" Height="36" Fill="{DynamicResource AccentSoftBrush}"/>
+                                                </Grid>
+                                                <Ellipse Width="6" Height="6" Fill="#101116" Stroke="#3A3D48" StrokeThickness="1" IsHitTestVisible="False"/>
+                                            </Grid>
+                                            <!-- 无封面时的音符占位 -->
+                                            <TextBlock x:Name="ArtFallbackNote" Text="♪" FontSize="22" FontFamily="Segoe UI Symbol" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                            <!-- 右下角半透明播放状态角标 -->
+                                            <Border Width="21" Height="21" CornerRadius="10.5" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="#CC14161C" BorderBrush="#44FFFFFF" BorderThickness="0.8" IsHitTestVisible="False">
+                                                <TextBlock x:Name="CoverBadgeGlyph" Text="&#xE769;" FontFamily="Segoe MDL2 Assets" FontSize="9.5" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- 歌名、歌手、歌词 -->
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock x:Name="MediaTitle" Text="正在播放" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="250" VerticalAlignment="Center"/>
+                                            <Border x:Name="MediaSectionChip" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="6,1.5" Margin="7,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
+                                                <TextBlock x:Name="MediaSectionText" Text="前奏" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock x:Name="MediaArtist" Text="" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="280" Margin="0,2,0,0" HorizontalAlignment="Left"/>
+                                        <TextBlock x:Name="MediaLyrics" Text="" FontSize="12.5" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" MaxWidth="290" HorizontalAlignment="Left"/>
+                                    </StackPanel>
+
+                                    <!-- 律动可视化（波形 / 音柱 / 圆点） -->
+                                    <ui:MediaWave x:Name="DetailWave" Grid.Column="2" Width="70" Height="32" Margin="8,0,0,0" VerticalAlignment="Center" Mode="wave"/>
+                                </Grid>
+
+                                <!-- 传输控制 + 进度条 -->
+                                <Grid Margin="0,7,0,0" Height="28">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnMediaPrev" Style="{StaticResource IconButton}" Content="&#xE892;" FontFamily="Segoe MDL2 Assets" FontSize="12" ToolTip="上一首" Click="BtnMediaPrev_Click"/>
+                                        <Button x:Name="BtnMediaPlay" Style="{StaticResource IconButton}" Content="&#xE769;" FontFamily="Segoe MDL2 Assets" FontSize="13" ToolTip="播放 / 暂停" Click="BtnMediaPlay_Click"/>
+                                        <Button x:Name="BtnMediaNext" Style="{StaticResource IconButton}" Content="&#xE893;" FontFamily="Segoe MDL2 Assets" FontSize="12" ToolTip="下一首" Click="BtnMediaNext_Click"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,8,0">
+                                        <Border x:Name="ProgressTrack" Height="3.5" CornerRadius="1.75" Background="{DynamicResource DividerBrush}">
+                                            <Border HorizontalAlignment="Left" Width="{Binding ActualWidth, ElementName=ProgressTrack}" CornerRadius="1.75" Background="{DynamicResource AccentBrush}" RenderTransformOrigin="0,0">
+                                                <Border.RenderTransform><ScaleTransform x:Name="ProgressScale" ScaleX="0"/></Border.RenderTransform>
+                                            </Border>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock x:Name="MediaSourceText" Grid.Column="2" Text="Apple Music" FontSize="10" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" MaxWidth="105" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+
+                                <!-- 跨应用交互：回到正在播放的窗口（Edge B 站 / 音乐 App）、媒体音量、停止不看 -->
+                                <Grid Margin="0,5,0,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button x:Name="BtnMediaJump" Style="{StaticResource PillTextButton}" Content="回到 Edge" FontSize="10.5" ToolTip="跳回正在播放的窗口（Edge 的 B 站视频 / 音乐播放器），直接接着看或回复" Click="BtnMediaJump_Click"/>
+                                        <Button x:Name="BtnVideoMini" Style="{StaticResource PillTextButton}" Content="视频小窗" FontSize="10.5" Margin="1,0,0,0" Visibility="Collapsed" ToolTip="打开实时视频小窗：可看网页视频画面和字幕，支持放大 / 还原 / 收起，可拖动" Click="BtnVideoMini_Click"/>
+                                        <Button x:Name="BtnMediaVolDown" Style="{StaticResource PillTextButton}" Content="音量 −" FontSize="10.5" Margin="1,0,0,0" ToolTip="媒体播放时调小系统音量 5%（和下方音量条同步）" Click="BtnMediaVolDown_Click"/>
+                                        <TextBlock x:Name="MediaVolText" Text="50%" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" MinWidth="34" TextAlignment="Center"/>
+                                        <Button x:Name="BtnMediaVolUp" Style="{StaticResource PillTextButton}" Content="音量 +" FontSize="10.5" ToolTip="媒体播放时调大系统音量 5%" Click="BtnMediaVolUp_Click"/>
+                                        <Button x:Name="BtnMediaStop" Style="{StaticResource PillTextButton}" Content="停止" FontSize="10.5" Margin="2,0,0,0" ToolTip="停止当前视频 / 音乐（浏览器视频不支持停止时自动暂停），不想看就一键收起" Click="BtnMediaStop_Click"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="MediaActionHint" Text="" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="128" Opacity="0"/>
+                                </Grid>
+
+                                <!-- 选择权一目了然：封面样式 / 歌词 / 律动样式 直接点选，无需盲切 -->
+                                <WrapPanel Margin="0,5,0,0">
+                                    <Button x:Name="BtnArtSquare" Style="{StaticResource MiniChip}" Content="方封" Tag="art_square" ToolTip="封面样式：圆角方形封面（点击封面可暂停/播放）" Click="BtnMediaChoice_Click"/>
+                                    <Button x:Name="BtnArtVinyl" Style="{StaticResource MiniChip}" Content="黑胶" Tag="art_vinyl" ToolTip="封面样式：黑胶唱片，播放时缓慢旋转，点击可暂停" Click="BtnMediaChoice_Click"/>
+                                    <Button x:Name="BtnArtOff" Style="{StaticResource MiniChip}" Content="无封面" Tag="art_off" ToolTip="不显示专辑封面，给文字和律动更多空间" Click="BtnMediaChoice_Click"/>
+                                    <Button x:Name="BtnLyricToggle" Style="{StaticResource MiniChip}" Margin="4,0,4,0" Content="歌词" Tag="lyric" ToolTip="歌词显示开关（自动匹配本地与在线歌词）" Click="BtnMediaChoice_Click"/>
+                                    <Button x:Name="BtnWaveWave" Style="{StaticResource MiniChip}" Content="波形" Tag="wave" ToolTip="律动样式：函数波形曲线" Click="BtnMediaChoice_Click"/>
+                                    <Button x:Name="BtnWaveBars" Style="{StaticResource MiniChip}" Content="音柱" Tag="bars" ToolTip="律动样式：圆角音柱" Click="BtnMediaChoice_Click"/>
+                                    <Button x:Name="BtnWaveDots" Style="{StaticResource MiniChip}" Content="圆点" Tag="dots" ToolTip="律动样式：灵动圆点" Click="BtnMediaChoice_Click"/>
+                                    <Button x:Name="BtnWaveOff" Style="{StaticResource MiniChip}" Content="律动关" Tag="off" ToolTip="关闭律动动画（最省电，只保留歌词）" Click="BtnMediaChoice_Click"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 最近播放堆叠：切换播放内容时保留上一个，最多 10 条，点一下回到原窗口 -->
+                        <Border x:Name="StackCard" Visibility="Collapsed" Background="{DynamicResource ChipBrush}" CornerRadius="14" Padding="12,9,12,9" Margin="0,8,0,0">
+                            <Border.Resources>
+                                <Style x:Key="StackItemButton" TargetType="Button">
+                                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Setter Property="Padding" Value="6,4"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.72"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                                <Style x:Key="StackChipButton" TargetType="Button">
+                                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Setter Property="Height" Value="26"/>
+                                    <Setter Property="Padding" Value="8,0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.72"/></Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+
+                                <DataTemplate x:Key="StackRowTemplate">
+                                    <Button Style="{StaticResource StackItemButton}" Width="150" Height="52" Margin="0,0,6,0" ToolTip="{Binding Tooltip}" Click="StackItem_Click">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="9" Background="#263041" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <Grid>
+                                                    <TextBlock Text="&#x266A;" FontSize="14" Foreground="#9DB8FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border CornerRadius="9" Background="{Binding ArtBrush}"/>
+                                                </Grid>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="96" HorizontalAlignment="Left"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="{Binding IsCurrent, Converter={StaticResource BoolVis}}"/>
+                                                    <TextBlock Text="{Binding SourceLabel}" FontSize="9.5" Foreground="{DynamicResource TextTertiaryBrush}" MaxWidth="56" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text=" · " FontSize="9.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                    <TextBlock Text="{Binding TimeLabel}" FontSize="9.5" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+
+                                <DataTemplate x:Key="StackListTemplate">
+                                    <Button Style="{StaticResource StackItemButton}" HorizontalContentAlignment="Stretch" Margin="0,0,0,4" Height="38" ToolTip="{Binding Tooltip}" Click="StackItem_Click">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="26" Height="26" CornerRadius="7" Background="#263041" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <Grid>
+                                                    <TextBlock Text="&#x266A;" FontSize="11" Foreground="#9DB8FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border CornerRadius="7" Background="{Binding ArtBrush}"/>
+                                                </Grid>
+                                            </Border>
+                                            <Border Grid.Column="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="5,1.5" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="{Binding IsCurrent, Converter={StaticResource BoolVis}}">
+                                                <TextBlock Text="在播" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,8,0"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding SourceLabel}" FontSize="10" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" MaxWidth="78" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding TimeLabel}" FontSize="9.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="8,0,2,0"/>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+
+                                <DataTemplate x:Key="StackChipTemplate">
+                                    <Button Style="{StaticResource StackChipButton}" Margin="0,0,5,5" ToolTip="{Binding Tooltip}" Click="StackItem_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,5,0" Visibility="{Binding IsCurrent, Converter={StaticResource BoolVis}}"/>
+                                            <TextBlock Text="{Binding Title}" FontSize="10.5" Foreground="{DynamicResource TextPrimaryBrush}" MaxWidth="96" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding SourceLabel}" FontSize="9" Foreground="{DynamicResource TextTertiaryBrush}" Margin="5,0,0,0" VerticalAlignment="Center" MaxWidth="50" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+
+                                <!-- 1.2.6：应用分类卡片（最多 10 类，每类最多 10 条） -->
+                                <Style x:Key="StackGroupCardStyle" TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Setter Property="CornerRadius" Value="10"/>
+                                    <Setter Property="Cursor" Value="Hand"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+
+                                <DataTemplate x:Key="StackGroupRowTemplate">
+                                    <Border Style="{StaticResource StackGroupCardStyle}" Width="132" Height="50" Padding="7,6" Margin="0,0,6,0" ToolTip="{Binding Tooltip}" MouseLeftButtonUp="StackGroup_MouseLeftButtonUp">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="30" Height="30" CornerRadius="8" Background="#263041" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                <Grid>
+                                                    <TextBlock Text="&#x266A;" FontSize="12" Foreground="#9DB8FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border CornerRadius="8" Background="{Binding ArtBrush}"/>
+                                                </Grid>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="{Binding HasCurrent, Converter={StaticResource BoolVis}}"/>
+                                                    <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="58"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Summary}" FontSize="9" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="66" Margin="0,2,0,0" HorizontalAlignment="Left"/>
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Background="{DynamicResource AccentSoftBrush}" CornerRadius="7" Padding="5,1" VerticalAlignment="Top" Margin="2,0,0,0">
+                                                <TextBlock Text="{Binding CountLabel}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+
+                                <DataTemplate x:Key="StackGroupListTemplate">
+                                    <Border Style="{StaticResource StackGroupCardStyle}" Height="38" Padding="8,4" Margin="0,0,0,4" ToolTip="{Binding Tooltip}" MouseLeftButtonUp="StackGroup_MouseLeftButtonUp">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="24" Height="24" CornerRadius="7" Background="#263041" Margin="0,0,7,0" VerticalAlignment="Center">
+                                                <Grid>
+                                                    <TextBlock Text="&#x266A;" FontSize="10" Foreground="#9DB8FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Border CornerRadius="7" Background="{Binding ArtBrush}"/>
+                                                </Grid>
+                                            </Border>
+                                            <Ellipse Grid.Column="1" Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,5,0" Visibility="{Binding HasCurrent, Converter={StaticResource BoolVis}}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Summary}" FontSize="9.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="8,0,8,0"/>
+                                            <Border Grid.Column="4" Background="{DynamicResource AccentSoftBrush}" CornerRadius="7" Padding="6,1.5" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding CountLabel}" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+
+                                <DataTemplate x:Key="StackGroupChipTemplate">
+                                    <Border Style="{StaticResource StackGroupCardStyle}" Padding="8,4" Margin="0,0,5,5" ToolTip="{Binding Tooltip}" MouseLeftButtonUp="StackGroup_MouseLeftButtonUp">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="{Binding HasCurrent, Converter={StaticResource BoolVis}}"/>
+                                            <TextBlock Text="{Binding Name}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" MaxWidth="90" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding CountLabel}" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </Border.Resources>
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="应用堆叠" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7" Padding="6,1.5" Margin="7,0,0,0">
+                                            <TextBlock x:Name="StackCountText" Text="0/10 类" FontSize="9.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                        </Border>
+                                        <TextBlock Text="按应用/站点归类，点分类查看" FontSize="9.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button x:Name="BtnStackLayout" Style="{StaticResource MiniChip}" Content="横排" ToolTip="切换堆叠布局：横排 / 竖排 / 紧凑" Click="BtnStackLayout_Click"/>
+                                        <Button x:Name="BtnStackClear" Style="{StaticResource MiniChip}" Content="清空" Margin="0" ToolTip="清空堆叠记录（不影响当前播放）" Click="BtnStackClear_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock x:Name="StackHint" Text="" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" Visibility="Collapsed" TextTrimming="CharacterEllipsis"/>
+                                <!-- 应用分类：最多 10 类（每类最多 10 条），三种布局可选 -->
+                                <ScrollViewer x:Name="StackGroupRowScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" MaxHeight="58" Margin="0,7,0,0" PreviewMouseWheel="StackScroll_PreviewMouseWheel">
+                                    <ItemsControl x:Name="StackGroupRowList" ItemTemplate="{StaticResource StackGroupRowTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <ScrollViewer x:Name="StackGroupListScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="146" Margin="0,7,0,0" PreviewMouseWheel="StackScroll_PreviewMouseWheel">
+                                    <ItemsControl x:Name="StackGroupListList" ItemTemplate="{StaticResource StackGroupListTemplate}"/>
+                                </ScrollViewer>
+                                <ScrollViewer x:Name="StackGroupCompactScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="94" Margin="0,7,0,0" PreviewMouseWheel="StackScroll_PreviewMouseWheel">
+                                    <ItemsControl x:Name="StackGroupCompactList" ItemTemplate="{StaticResource StackGroupChipTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <!-- 选中的分类：展开该应用里的最近 10 条，点一条回到原窗口 -->
+                                <Grid x:Name="StackEntriesHeader" Visibility="Collapsed" Margin="0,8,0,0">
+                                    <TextBlock x:Name="StackOpenTitle" Text="" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <Button x:Name="BtnStackEntriesClose" Style="{StaticResource MiniChip}" Content="收起" Margin="0" HorizontalAlignment="Right" Click="BtnStackEntriesClose_Click" ToolTip="收起这个分类的记录"/>
+                                </Grid>
+                                <ScrollViewer x:Name="StackRowScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" MaxHeight="64" Margin="0,6,0,0" PreviewMouseWheel="StackScroll_PreviewMouseWheel">
+                                    <ItemsControl x:Name="StackRowList" ItemTemplate="{StaticResource StackRowTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <ScrollViewer x:Name="StackListScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="136" Margin="0,6,0,0" PreviewMouseWheel="StackScroll_PreviewMouseWheel">
+                                    <ItemsControl x:Name="StackListList" ItemTemplate="{StaticResource StackListTemplate}"/>
+                                </ScrollViewer>
+                                <ScrollViewer x:Name="StackCompactScroll" Visibility="Collapsed" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" MaxHeight="92" Margin="0,6,0,0" PreviewMouseWheel="StackScroll_PreviewMouseWheel">
+                                    <ItemsControl x:Name="StackCompactList" ItemTemplate="{StaticResource StackChipTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </Border>
+                        <Grid Margin="2,13,2,7">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="已连接设备" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="7" Padding="6,1.5" Margin="7,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="DevCountText" Text="0" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock x:Name="DevScanText" Text="自动感应中" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <ScrollViewer x:Name="DevicesScroll" MaxHeight="228" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="DevicesList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="14" Padding="9,8" Margin="0,0,4,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Width="56" Height="46" CornerRadius="11" Background="{DynamicResource CardIconBrush}">
+                                                    <ui:DeviceGlyph Width="52" Height="40" Brand="{Binding Brand}" Category="{Binding Category}" AnimateOnLoad="True"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <ItemsControl ItemsSource="{Binding Parts}" Visibility="{Binding HasBattery, Converter={StaticResource BoolVis}}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="{DynamicResource ChipBrush}" CornerRadius="9" Padding="7,4,7,5" Margin="3,0,0,0" MinWidth="40">
+                                                                    <StackPanel>
+                                                                        <TextBlock Text="{Binding Label}" FontSize="9.5" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center"/>
+                                                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,1,0,0">
+                                                                            <TextBlock Text="{Binding LevelText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                                                            <TextBlock Text="⚡" FontSize="8" Foreground="#FFC857" Margin="1,1,0,0" FontFamily="Segoe UI Symbol" Visibility="{Binding Charging, Converter={StaticResource BoolVis}}"/>
+                                                                        </StackPanel>
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Border Background="{DynamicResource ChipBrush}" CornerRadius="9" Padding="9,5" Visibility="{Binding HasBattery, Converter={StaticResource InvBoolVis}}">
+                                                        <TextBlock Text="已连接" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                    </Border>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+
+                        <Border x:Name="EmptyDevices" Background="{DynamicResource ChipBrush}" CornerRadius="13" Padding="16,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Margin="0,0,4,0" Opacity="0.9"/>
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Margin="0,0,4,0" Opacity="0.55"/>
+                                    <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Opacity="0.3"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="还没有已连接的蓝牙设备" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="打开耳机、手柄或鼠标，浮光岛会自动感应并弹出电量" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                                </StackPanel>
+
+                                <!-- 5. 日常（农历节气日历 + 带伞/穿衣建议 + 常用设置入口） -->
+                                <StackPanel x:Name="DailyHubPanel" Visibility="Collapsed">
+                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="13" Padding="13,9" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock x:Name="CalDate" Text="12月25日 周五" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock x:Name="CalFestival" Text="圣诞节" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="9,0,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="CalLunar" Text="农历冬月十七" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <TextBlock x:Name="CalTerms" Text="冬至后 3 天 · 距小寒 11 天 · 距春节 43 天" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="AdviceCard" Background="{DynamicResource AccentSoftBrush}" CornerRadius="13" Padding="13,10" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="AdviceIcon" Text="☂" FontSize="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" FontFamily="Segoe UI Symbol"/>
+                                <TextBlock x:Name="AdviceTitle" Grid.Column="1" Text="带伞提醒" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="7,0,9,0"/>
+                                <TextBlock x:Name="AdviceText" Grid.Column="2" Text="天气信息加载中…" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+                                    <Border Background="{DynamicResource ChipBrush}" CornerRadius="13" Padding="13,10" Margin="0,8,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="快捷进入设置" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                                            <WrapPanel>
+                                                <Button Style="{StaticResource MiniChip}" Content="屏幕与玻璃 DIY" Tag="usage" Click="QuickFocusSettings_Click"/>
+                                                <Button Style="{StaticResource MiniChip}" Content="灵宠与 Token" Tag="pet" Margin="5,0,0,0" Click="QuickFocusSettings_Click"/>
+                                                <Button Style="{StaticResource MiniChip}" Content="壁纸与通透" Tag="wallpaper" Margin="0,4,0,0" Click="QuickFocusSettings_Click"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </ScrollViewer>
+
+                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="11" Padding="10,5" Margin="0,6,0,0">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource PillTextButton}" Content="−" FontSize="14" ToolTip="音量减小 5%" Click="BtnVolDown_Click"/>
+                                    <TextBlock x:Name="VolText" Text="50%" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" Width="38" TextAlignment="Center"/>
+                                    <Button Style="{StaticResource PillTextButton}" Content="+" FontSize="14" ToolTip="音量增大 5%" Click="BtnVolUp_Click"/>
+                                    <Button x:Name="BtnMute" Style="{StaticResource PillTextButton}" Content="静音" FontSize="10.5" Margin="2,0,0,0" ToolTip="静音 / 取消静音" Click="BtnMute_Click"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button x:Name="BtnOrientationToggle" Style="{StaticResource PillTextButton}" Content="竖放" FontSize="10.5" ToolTip="切换横向 / 竖向胶囊" Click="BtnToggleOrientation_Click"/>
+                                    <Button x:Name="BtnQuickHide" Style="{StaticResource PillTextButton}" Content="隐藏" FontSize="10.5" ToolTip="一键关闭隐藏到系统托盘，单击托盘图标立即恢复" Click="BtnQuickHide_Click"/>
+                                    <Button x:Name="BtnQuietMode" Style="{StaticResource PillTextButton}" Content="勿扰关" FontSize="10.5" ToolTip="开启后不再弹出设备连接等非必要提醒，学习计时完成与分时段鼓励仍可提醒" Click="BtnQuietMode_Click"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="2,9,2,0">
+                            <TextBlock x:Name="FooterVersion" Text="浮光岛 v1.4" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                            <TextBlock x:Name="FooterAutoHide" Text="3 分钟后自动收起" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                    <!-- 连接提醒底部进度线 -->
+                    <Border x:Name="ToastProgress" Height="2.5" VerticalAlignment="Bottom" Margin="34,0,34,8" CornerRadius="1.5"
+                            Background="{DynamicResource AccentBrush}" Opacity="0.9" Visibility="Collapsed" RenderTransformOrigin="0,0.5" IsHitTestVisible="False">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="ToastProgressScale" ScaleX="1"/>
+                        </Border.RenderTransform>
+                    </Border>
+                    <!-- 每次 API 消耗提醒小浮标（悬浮在灵动岛中央，2.4 秒淡出，不挡鼠标） -->
+                    <Border x:Name="TokenToastPill" Panel.ZIndex="99" Visibility="Collapsed" IsHitTestVisible="False"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="14" Padding="14,6"
+                            Background="#F21C2232" BorderBrush="#45FFFFFF" BorderThickness="1">
+                        <TextBlock x:Name="TokenToastText" Text="本次消耗 +0 tokens" FontSize="11.5" FontWeight="SemiBold" Foreground="#FFD08A"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

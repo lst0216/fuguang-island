@@ -1,0 +1,1016 @@
+﻿<Window x:Class="AuraIsland.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="浮光岛 · 设置" Width="920" Height="750" MinWidth="860" MinHeight="680"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Background="#0F1014" UseLayoutRounding="True" SnapsToDevicePixels="True" FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Window.Resources>
+        <Style x:Key="NavRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="10,2,10,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="10" Padding="13,10">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChipBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CheckStyle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,7,0,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box" Width="18" Height="18" CornerRadius="5" Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1.2" VerticalAlignment="Center">
+                                <Path x:Name="Check" Width="11" Height="9" Data="M 1,4.5 L 4.2,7.5 L 10,1.5" Stroke="{DynamicResource AccentForegroundBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ContentPresenter Margin="9,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Check" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SwatchButton" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Width="26" Height="26" CornerRadius="13" Background="{TemplateBinding Background}" BorderBrush="#44FFFFFF" BorderThickness="1.5"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="RenderTransformOrigin" Value="0.5,0.5"/>
+                                <Setter TargetName="Bd" Property="RenderTransform">
+                                    <Setter.Value><ScaleTransform ScaleX="1.12" ScaleY="1.12"/></Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GalleryItem" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" CornerRadius="12" Padding="5" Margin="5" Background="{DynamicResource ChipBrush}" BorderThickness="1.5" BorderBrush="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" Background="{DynamicResource WindowBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="56"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="64"/>
+            </Grid.RowDefinitions>
+
+            <!-- 顶栏 -->
+            <Border Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid Margin="22,0,16,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentBrush}">
+                            <Ellipse Width="9" Height="9" Fill="{DynamicResource AccentForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="浮光岛" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtHeaderSub" Text="设置" FontSize="12.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="8,1,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button x:Name="BtnCloseSettings" Style="{StaticResource IconButton}" Content="&#xE8BB;" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="关闭" Click="BtnDone_Click"/>
+                </Grid>
+            </Border>
+
+            <!-- 主体 -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="176"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 侧栏 -->
+                <Border Grid.Column="0" Background="{DynamicResource SideBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,1,0">
+                    <Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,4,0,64">
+                            <StackPanel Margin="0,6,0,0">
+                                <RadioButton x:Name="NavUsage" Style="{StaticResource NavRadio}" GroupName="Nav" Content="屏幕使用" Tag="6" IsChecked="True" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavPet" Style="{StaticResource NavRadio}" GroupName="Nav" Content="小灵宠" Tag="7" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavApi" Style="{StaticResource NavRadio}" GroupName="Nav" Content="AI 与 API" Tag="9" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavGamepad" Style="{StaticResource NavRadio}" GroupName="Nav" Content="Xbox 手柄" Tag="10" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavAppearance" Style="{StaticResource NavRadio}" GroupName="Nav" Content="外观与配色" Tag="0" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavCoexist" Style="{StaticResource NavRadio}" GroupName="Nav" Content="位置与交互" Tag="5" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavWallpaper" Style="{StaticResource NavRadio}" GroupName="Nav" Content="壁纸联动" Tag="1" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavBehavior" Style="{StaticResource NavRadio}" GroupName="Nav" Content="行为与天气" Tag="2" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavDevices" Style="{StaticResource NavRadio}" GroupName="Nav" Content="设备与动效" Tag="3" Checked="Nav_Checked"/>
+                                <RadioButton x:Name="NavUpdate" Style="{StaticResource NavRadio}" GroupName="Nav" Content="更新与版本" Tag="4" Checked="Nav_Checked"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <StackPanel VerticalAlignment="Bottom" Margin="20,0,16,18">
+                            <TextBlock x:Name="TxtSideVer" Text="v1.4" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            <TextBlock Text="开源免费 · 非商业 · 本地运行" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 内容 -->
+                <ScrollViewer x:Name="ContentScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,18,24,22">
+                    <Grid>
+                        <!-- ============ 外观 ============ -->
+                        <StackPanel x:Name="PanelAppearance" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="一键桌面风格预设" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="点一下直接切换整套观感（液态玻璃、深浅文字与主色自动适配）：" Style="{StaticResource HintText}" Margin="0,0,0,10"/>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource GhostButton}" Content="曜石黑液态玻璃" Tag="dark" Click="Preset_Click" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="珍珠白液态玻璃" Tag="light" Click="Preset_Click" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="跟随系统主题" Tag="auto" Click="Preset_Click" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="匹配当前桌面壁纸" Tag="desktopwp" Click="Preset_Click" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="主题与主色" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="主题模式" Style="{StaticResource LabelText}" Margin="0,0,0,7"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbThemeAuto" Style="{StaticResource ChipRadio}" GroupName="Theme" Content="跟随系统" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbThemeDark" Style="{StaticResource ChipRadio}" GroupName="Theme" Content="深色" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbThemeLight" Style="{StaticResource ChipRadio}" GroupName="Theme" Content="浅色" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbThemeWallpaper" Style="{StaticResource ChipRadio}" GroupName="Theme" Content="随壁纸明暗" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="主色来源" Style="{StaticResource LabelText}" Margin="0,4,0,7"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton x:Name="RbAccentAuto" Style="{StaticResource ChipRadio}" GroupName="Accent" Content="自动" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbAccentWallpaper" Style="{StaticResource ChipRadio}" GroupName="Accent" Content="取壁纸颜色" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbAccentCustom" Style="{StaticResource ChipRadio}" GroupName="Accent" Content="自定义" Checked="Setting_Changed"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource SwatchButton}" Background="#7FB2FF" Tag="#7FB2FF" Click="Swatch_Click" ToolTip="冰蓝"/>
+                                        <Button Style="{StaticResource SwatchButton}" Background="#5ED6B3" Tag="#5ED6B3" Click="Swatch_Click" ToolTip="薄荷"/>
+                                        <Button Style="{StaticResource SwatchButton}" Background="#FF9A62" Tag="#FF9A62" Click="Swatch_Click" ToolTip="日落"/>
+                                        <Button Style="{StaticResource SwatchButton}" Background="#B18CFF" Tag="#B18CFF" Click="Swatch_Click" ToolTip="紫霞"/>
+                                        <Button Style="{StaticResource SwatchButton}" Background="#FF8FB3" Tag="#FF8FB3" Click="Swatch_Click" ToolTip="樱粉"/>
+                                        <Button Style="{StaticResource SwatchButton}" Background="#FFC857" Tag="#FFC857" Click="Swatch_Click" ToolTip="琥珀"/>
+                                        <Button Style="{StaticResource SwatchButton}" Background="#6BCB8B" Tag="#6BCB8B" Click="Swatch_Click" ToolTip="森林"/>
+                                        <Button Style="{StaticResource SwatchButton}" Background="#A8B0BF" Tag="#A8B0BF" Click="Swatch_Click" ToolTip="石墨"/>
+                                        <TextBox x:Name="TxtAccentHex" Style="{StaticResource InputBox}" Width="92" Margin="8,0,0,0" TextChanged="TxtAccentHex_TextChanged" ToolTip="自定义颜色（#RRGGBB）"/>
+                                        <TextBlock x:Name="TxtAccentHint" Text="当前主色预览" Style="{StaticResource LabelText}" Margin="10,0,0,0"/>
+                                    </StackPanel>
+
+                                    <Grid Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock x:Name="LblOpacity" Text="背景不透明度 94%" Style="{StaticResource LabelText}"/>
+                                            <Slider x:Name="SliderOpacity" Minimum="0.6" Maximum="1" SmallChange="0.01" LargeChange="0.05" Width="330" HorizontalAlignment="Left" Margin="0,8,0,0" ValueChanged="Slider_ValueChanged"/>
+                                    <CheckBox x:Name="ChkLiquidGlass" Style="{StaticResource CheckStyle}" Content="液态玻璃质感（顶部高光边 + 柔光渐变，让灵动岛更接近苹果原生观感）" Margin="0,12,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkPillCompact" Style="{StaticResource CheckStyle}" Content="紧凑精简胶囊：按内容自适应宽窄，未连接设备时只留一颗小圆点，不一大坨挡桌面" Margin="0,8,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkAutoSyncDesktopColor" Style="{StaticResource CheckStyle}" Content="壁纸颜色动态跟随：桌面或 WE 换壁纸时自动取色，配色以 0.6 秒平滑渐变过渡（每 20 秒轻量检查一次）" Margin="0,8,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="DIY 背景图" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="选一张喜欢的图片做灵动岛底图：自动等比裁切填满、圆角不变形；文字颜色会按图片明暗自动切换并叠加柔光遮罩，保证看得清。" Style="{StaticResource HintText}" Margin="0,0,0,10"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtCustomImage" Style="{StaticResource InputBox}" IsReadOnly="True" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <Button Grid.Column="1" x:Name="BtnPickImage" Style="{StaticResource GhostButton}" Content="选择图片…" Margin="8,0,0,0" Click="BtnPickImage_Click"/>
+                                        <Button Grid.Column="2" x:Name="BtnClearImage" Style="{StaticResource GhostButton}" Content="清除" Margin="8,0,0,0" Click="BtnClearImage_Click"/>
+                                    </Grid>
+                                    <Border Height="104" CornerRadius="12" Margin="0,12,0,0" ClipToBounds="True" Background="{DynamicResource InputBrush}">
+                                        <Grid>
+                                            <Image x:Name="ImgCustomPreview" Stretch="UniformToFill" Opacity="0.9"/>
+                                            <TextBlock x:Name="TxtNoPreview" Text="尚未选择 DIY 图片 · 当前使用主题渐变" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <CheckBox x:Name="ChkUseCustomImage" Style="{StaticResource CheckStyle}" Content="启用 DIY 背景图" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock x:Name="LblBlur" Text="背景模糊 16" Style="{StaticResource LabelText}"/>
+                                            <Slider x:Name="SliderBlur" Minimum="0" Maximum="40" Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" ValueChanged="Slider_ValueChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock x:Name="LblDim" Text="柔光遮罩 42%" Style="{StaticResource LabelText}"/>
+                                            <Slider x:Name="SliderDim" Minimum="0" Maximum="0.8" SmallChange="0.02" Width="240" HorizontalAlignment="Left" Margin="0,8,0,0" ValueChanged="Slider_ValueChanged"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtContrastInfo" Text="可读性保护：文字与背景实时计算对比度；过亮图片自动改用深色文字 + 浅色柔光，过暗图片自动改用浅色文字 + 暗色遮罩。" Style="{StaticResource HintText}" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============ 位置与共存 ============ -->
+                        <StackPanel x:Name="PanelCoexist" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="灵动岛摆放位置（支持鼠标直接拖动）" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="最简单的方式：直接用鼠标左键按住灵动岛拖到任意位置（上、下、左、右、双屏都可以），放下自动收拢成紧凑胶囊；靠近屏幕底部时详情会自动向上展开不越界。" Style="{StaticResource HintText}" Margin="0,0,0,10"/>
+
+                                    <TextBlock Text="胶囊方向" Style="{StaticResource LabelText}" Margin="0,0,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbOrientH" Style="{StaticResource ChipRadio}" GroupName="Orient" Content="横向胶囊（经典横条）" Checked="Setting_Changed" Margin="0,0,8,6"/>
+                                        <RadioButton x:Name="RbOrientV" Style="{StaticResource ChipRadio}" GroupName="Orient" Content="竖向胶囊（侧边竖条，省横向空间）" Checked="Setting_Changed" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+
+                                    <CheckBox x:Name="ChkCustomPos" Style="{StaticResource CheckStyle}" Content="使用鼠标拖拽摆放的自定义位置（取消勾选或点下方档位即可回到固定位置）" Margin="0,6,0,2" Checked="CustomPos_Changed" Unchecked="CustomPos_Changed"/>
+                                    <TextBlock x:Name="TxtCustomPosInfo" Text="尚未拖动自定义位置，当前使用下方预设档位。" Style="{StaticResource HintText}" Margin="0,0,0,10"/>
+
+                                    <TextBlock Text="水平档位" Style="{StaticResource LabelText}" Margin="0,0,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbPosLeft" Style="{StaticResource ChipRadio}" GroupName="IslandPos" Content="最左边" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                        <RadioButton x:Name="RbPosLeftQ" Style="{StaticResource ChipRadio}" GroupName="IslandPos" Content="偏左 1/4" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                        <RadioButton x:Name="RbPosCenter" Style="{StaticResource ChipRadio}" GroupName="IslandPos" Content="正中间" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                        <RadioButton x:Name="RbPosRightQ" Style="{StaticResource ChipRadio}" GroupName="IslandPos" Content="偏右 3/4" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                        <RadioButton x:Name="RbPosRight" Style="{StaticResource ChipRadio}" GroupName="IslandPos" Content="最右边" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="放在哪块屏幕（双屏 / 多显示器可选）" Style="{StaticResource LabelText}" Margin="0,10,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbScreenPrimary" Style="{StaticResource ChipRadio}" GroupName="ScreenT" Content="主显示器" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                        <RadioButton x:Name="RbScreenSecondary" Style="{StaticResource ChipRadio}" GroupName="ScreenT" Content="副显示器" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                        <RadioButton x:Name="RbScreenCursor" Style="{StaticResource ChipRadio}" GroupName="ScreenT" Content="跟随鼠标所在屏" Checked="PosPreset_Changed" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock x:Name="LblOffsetX" Text="水平微调 0" Style="{StaticResource LabelText}"/>
+                                            <Slider x:Name="SliderOffsetX" Minimum="-1600" Maximum="1600" Width="260" HorizontalAlignment="Left" Margin="0,8,0,0" ValueChanged="Slider_ValueChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock x:Name="LblOffsetY" Text="向下偏移 0" Style="{StaticResource LabelText}"/>
+                                            <Slider x:Name="SliderOffsetY" Minimum="0" Maximum="320" Width="260" HorizontalAlignment="Left" Margin="0,8,0,0" ValueChanged="Slider_ValueChanged"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Button Style="{StaticResource GhostButton}" Content="复位位置与微调（回到所选屏幕顶部中央）" HorizontalAlignment="Left" Margin="0,12,0,0" Click="BtnResetPos_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="与「朝夕书架」及其它灵动岛共存" Style="{StaticResource SectionTitle}"/>
+                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="13,10" Margin="0,0,0,10">
+                                        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" LineHeight="19">
+                                            <Run FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}">两者本来就不是同一种东西：</Run>「朝夕书架」里的灵动岛是朝夕书架窗口内部的提醒中心（打开或最小化朝夕书架时都在它自己窗口里）；「浮光岛」是 Windows 桌面顶部的独立原生悬浮小组件。两者进程、配置、数据目录完全分开，绝不会互相结束进程或改对方文件。
+                                        </TextBlock>
+                                    </Border>
+
+                                    <RadioButton x:Name="RbCoexistAuto" Style="{StaticResource ChipRadio}" GroupName="Coexist" Content="智能共存：自动错开其它软件在桌面顶部悬浮的灵动岛（推荐）" Checked="Setting_Changed" HorizontalAlignment="Left"/>
+                                    <RadioButton x:Name="RbCoexistOnlyAura" Style="{StaticResource ChipRadio}" GroupName="Coexist" Content="优先浮光岛：浮光岛正常显示在桌面顶部" Checked="Setting_Changed" HorizontalAlignment="Left"/>
+                                    <RadioButton x:Name="RbCoexistOnlyOther" Style="{StaticResource ChipRadio}" GroupName="Coexist" Content="优先其它灵动岛：浮光岛退到系统托盘（不影响其它软件；托盘右键可唤回）" Checked="Setting_Changed" HorizontalAlignment="Left"/>
+                                    <CheckBox x:Name="ChkAvoidOtherIslands" Style="{StaticResource CheckStyle}" Content="自动避开 Melos 等第三方桌面悬浮灵动岛的占位" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Style="{StaticResource GhostButton}" Content="刷新共存状态" Click="BtnRefreshCoexist_Click" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="暂时收起其它桌面悬浮岛" Click="BtnTempHideOthers_Click" ToolTip="只临时隐藏其它软件的小型悬浮灵动岛；绝不结束进程、不碰任务栏、微信、朝夕书架主窗口；关闭浮光岛会自动恢复" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="恢复其它悬浮岛" Click="BtnRestoreOthers_Click" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="TxtCoexistStatus" Text="正在读取共存状态…" TextWrapping="Wrap" LineHeight="19" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============ 壁纸联动 ============ -->
+                        <StackPanel x:Name="PanelWallpaper" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Wallpaper Engine 自动识别与主题同步" Style="{StaticResource SectionTitle}"/>
+                                    <CheckBox x:Name="ChkAutoDetectWe" Style="{StaticResource CheckStyle}" Content="启动浮光岛时自动识别本机是否安装 Wallpaper Engine" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkAutoApplyWe" Style="{StaticResource CheckStyle}" Content="开启主题自动匹配：有 WE 自动匹配当前主屏壁纸配色；没装 WE 自动回退匹配 Windows 桌面壁纸" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button x:Name="BtnWeAutoDetectNow" Style="{StaticResource PrimaryButton}" Content="立即自动识别 WE" Click="BtnWeAutoDetectNow_Click" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="同步当前壁纸配色" Click="BtnSyncLiveColor_Click" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="同步 WE 主屏当前壁纸" Click="BtnSyncWeActive_Click" Margin="0,0,8,6"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="使用 Windows 桌面壁纸" Click="BtnUseDesktop_Click" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="TxtWeDetectResult" Text="正在检测本机 Steam 与 Wallpaper Engine…" TextWrapping="Wrap" LineHeight="19" Style="{StaticResource HintText}" Margin="0,10,0,0"/>
+                                    <StackPanel x:Name="WeActiveList" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="14" Padding="16,12" Margin="0,0,0,14" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                <TextBlock Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="19">
+                                    <Run FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}">使用前提：</Run>需要你本人已在 Steam 购买并安装 Wallpaper Engine。浮光岛只读取你电脑上「已下载壁纸」的本地预览图来取色、做灵动岛背景，不分发任何壁纸、不绕过付费；本项目开源免费、非商业。没有购买 Wallpaper Engine 的用户，仍可使用本地图片 DIY 或默认渐变主题。
+                                </TextBlock>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="接入 Wallpaper Engine 已下载壁纸" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="把 Steam 工坊目录（steamapps\workshop\content\431960）、Steam 库目录，或任意已下载壁纸的项目文件夹填进来，点「扫描壁纸」即可自动爬取所有已下载壁纸的预览图，再像相册一样挑选。" Style="{StaticResource HintText}" Margin="0,0,0,10"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtWePath" Style="{StaticResource InputBox}" ToolTip="例如 D:\SteamLibrary\steamapps\workshop\content\431960"/>
+                                        <Button Grid.Column="1" x:Name="BtnAutoFindWe" Style="{StaticResource GhostButton}" Content="自动查找" Margin="8,0,0,0" Click="BtnAutoFindWe_Click" ToolTip="从 Steam 安装位置与库文件夹中自动定位 431960 工坊目录"/>
+                                        <Button Grid.Column="2" x:Name="BtnScanWe" Style="{StaticResource PrimaryButton}" Content="扫描壁纸" Margin="8,0,0,0" Click="BtnScanWe_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtWeStatus" Text="尚未扫描。" Style="{StaticResource HintText}" Margin="2,8,0,0"/>
+
+                                    <ListBox x:Name="WeListBox" Height="300" Margin="0,12,0,0" Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1" Padding="5"
+                                             ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             ItemContainerStyle="{StaticResource GalleryItem}" SelectionChanged="WeListBox_SelectionChanged">
+                                        <ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                        </ListBox.ItemsPanel>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Width="142">
+                                                    <Border Height="82" CornerRadius="8" ClipToBounds="True" Background="{DynamicResource ChipBrush}">
+                                                        <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="2,6,2,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                                                    <TextBlock Text="{Binding SourceLabel}" FontSize="10" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,2,2,3"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+
+                                    <Grid Margin="0,12,0,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button x:Name="BtnApplyWallpaper" Style="{StaticResource PrimaryButton}" Content="应用（取色+背景）" Click="BtnApplyWallpaper_Click" IsEnabled="False"/>
+                                            <Button x:Name="BtnApplyWpColor" Style="{StaticResource GhostButton}" Content="仅同步配色" Margin="8,0,0,0" Click="BtnApplyWpColor_Click" IsEnabled="False" ToolTip="只把灵动岛主色换成壁纸取色，不铺壁纸图，更简洁"/>
+                                            <Button x:Name="BtnUseDesktop" Style="{StaticResource GhostButton}" Content="使用当前 Windows 桌面壁纸" Margin="8,0,0,0" Click="BtnUseDesktop_Click"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="TxtCurrentWallpaper" Text="当前联动：未选择" Style="{StaticResource LabelText}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+
+                                    <CheckBox x:Name="ChkFollowWallpaper" Style="{StaticResource CheckStyle}" Content="跟随所选壁纸取色（主色自动来自壁纸）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkWallpaperBg" Style="{StaticResource CheckStyle}" Content="把壁纸显示为灵动岛背景（开启下方实时小壁纸后优先透明显示动态画面）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <TextBlock Text="不修改 Windows 桌面壁纸本身：开启下方「实时小壁纸」时，灵动岛背景直接显示 Wallpaper Engine 正在渲染的动态画面；关闭实时或抓不到画面时自动回退到清晰的静态预览图。" Style="{StaticResource HintText}" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Wallpaper Engine 实时小壁纸（v1.4 通透联动）" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="让灵动岛变成一块小巧的活壁纸：实时画面直接透进灵动岛背景，不再是一团模糊色块。只在灵动岛可见时抓帧，缩小成细条 / 隐藏 / 关闭时自动停止抓帧。" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                    <CheckBox x:Name="ChkLiveWallpaper" Style="{StaticResource CheckStyle}" Content="开启实时小壁纸（自动联动开启「壁纸取色」与「壁纸背景」，人物清晰通透）" Checked="LiveWallpaper_Changed" Unchecked="LiveWallpaper_Changed"/>
+                                    <TextBlock x:Name="LblLiveWpDim" Text="实时壁纸轻遮罩 24%（默认 24%，调低人物更通透）" Style="{StaticResource LabelText}" Margin="0,10,0,4"/>
+                                    <Slider x:Name="SliderLiveWpDim" Minimum="0" Maximum="0.6" Value="0.24" SmallChange="0.02" LargeChange="0.06" ValueChanged="LiveWpDim_ValueChanged"/>
+                                    <TextBlock x:Name="LblLiveWpBlur" Text="实时壁纸模糊 0（0 = 完全不糊，推荐保持 0）" Style="{StaticResource LabelText}" Margin="0,10,0,4"/>
+                                    <Slider x:Name="SliderLiveWpBlur" Minimum="0" Maximum="20" Value="0" SmallChange="1" LargeChange="2" ValueChanged="LiveWpBlur_ValueChanged"/>
+                                    <TextBlock Text="实时画面刷新档位（展开时按此档位；胶囊态自动降到最多每秒 2 帧，省电不占 GPU）" Style="{StaticResource LabelText}" TextWrapping="Wrap" Margin="0,10,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbLiveFps2" Style="{StaticResource ChipRadio}" GroupName="LiveWpFps" Tag="2" Content="省电 2 帧/秒" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbLiveFps4" Style="{StaticResource ChipRadio}" GroupName="LiveWpFps" Tag="4" Content="均衡 4 帧/秒（默认）" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbLiveFps8" Style="{StaticResource ChipRadio}" GroupName="LiveWpFps" Tag="8" Content="流畅 8 帧/秒" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="占用说明：抓帧只读取本机 WE 画面到显存位图直接显示，不保存视频、不上传网络；人物壁纸的可读性由上方渐变轻遮罩 + 玻璃卡片共同保障。" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============ 行为与天气 ============ -->
+                        <StackPanel x:Name="PanelBehavior" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="开关与启动" Style="{StaticResource SectionTitle}"/>
+                                    <CheckBox x:Name="ChkEnabled" Style="{StaticResource CheckStyle}" Content="启用灵动岛（关闭后停止蓝牙轮询与动画，可从托盘重新开启）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkAutoStart" Style="{StaticResource CheckStyle}" Content="开机自动启动（静默启动，不抢焦点）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkStartAnim" Style="{StaticResource CheckStyle}" Content="启动时播放从细线展开的动效" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkHoverExpand" Style="{StaticResource CheckStyle}" Content="鼠标悬停约 0.4 秒自动展开详情（默认点击展开）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="闲置自动收起" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="一段时间不操作后，灵动岛会丝滑收成顶部中间一条细线（不是常驻窗口，不逐帧渲染）；鼠标移到细线上立即展开，也可以随时在托盘里彻底关闭。" Style="{StaticResource HintText}" Margin="0,0,0,10"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbHide1" Style="{StaticResource ChipRadio}" GroupName="Hide" Content="1 分钟" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHide3" Style="{StaticResource ChipRadio}" GroupName="Hide" Content="3 分钟" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHide5" Style="{StaticResource ChipRadio}" GroupName="Hide" Content="5 分钟" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHide10" Style="{StaticResource ChipRadio}" GroupName="Hide" Content="10 分钟" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHide0" Style="{StaticResource ChipRadio}" GroupName="Hide" Content="不自动收起" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="天气、节气与节日提醒" Style="{StaticResource SectionTitle}"/>
+                                    <CheckBox x:Name="ChkShowWeather" Style="{StaticResource CheckStyle}" Content="显示实时天气、降雨带伞提醒与出行建议" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="150"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="城市名" Style="{StaticResource LabelText}"/>
+                                            <TextBox x:Name="TxtCity" Style="{StaticResource InputBox}" Margin="0,6,8,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="纬度" Style="{StaticResource LabelText}"/>
+                                            <TextBox x:Name="TxtLat" Style="{StaticResource InputBox}" Margin="0,6,8,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="经度" Style="{StaticResource LabelText}"/>
+                                            <TextBox x:Name="TxtLon" Style="{StaticResource InputBox}" Margin="0,6,8,0"/>
+                                        </StackPanel>
+                                        <Button x:Name="BtnLocateCity" Grid.Column="3" Style="{StaticResource GhostButton}" Content="按城市名定位" VerticalAlignment="Bottom" Click="BtnLocateCity_Click"/>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button x:Name="BtnRefreshWeather" Style="{StaticResource GhostButton}" Content="保存位置并刷新天气" Click="BtnRefreshWeather_Click"/>
+                                        <TextBlock x:Name="TxtWeatherStatus" Text="天气数据来自 Open-Meteo（无需 Key）；断网时显示上次缓存并标注时间。" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Text="节气（24 节气）与农历节日（春节、元宵、端午、中秋、除夕等）为本地计算，不联网也准确显示；详情里会显示下一个节气与下一个节日的倒计时。" Style="{StaticResource HintText}" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="设备连接提醒" Style="{StaticResource SectionTitle}"/>
+                                    <CheckBox x:Name="ChkShowToast" Style="{StaticResource CheckStyle}" Content="蓝牙耳机 / 手柄 / 鼠标 / 键盘连接时，弹出灵动岛动效与电量" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <TextBlock Text="检测到连接后 1–3 秒内弹出（蓝牙状态事件会即时触发）；未公开电量的设备会如实显示「已连接 · 电量未公开」，不会编造数字。" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="媒体、专辑封面、歌词与律动" Style="{StaticResource SectionTitle}"/>
+                                    <CheckBox x:Name="ChkShowMedia" Style="{StaticResource CheckStyle}" Content="启用媒体中心（胶囊显示封面小图与歌名；展开后显示封面、歌词、律动与播放控制）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+
+                                    <TextBlock Text="专辑封面样式（点封面本身也能播放 / 暂停；展开后也可直接点按钮切换）" Style="{StaticResource LabelText}" Margin="0,10,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbArtSquare" Style="{StaticResource ChipRadio}" GroupName="ArtStyle" Content="圆角方封面" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbArtVinyl" Style="{StaticResource ChipRadio}" GroupName="ArtStyle" Content="黑胶唱片（旋转）" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbArtOff" Style="{StaticResource ChipRadio}" GroupName="ArtStyle" Content="不显示封面" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+
+                                    <CheckBox x:Name="ChkShowLyrics" Style="{StaticResource CheckStyle}" Content="显示歌词（胶囊里实时逐行显示「歌名 + 当前歌词」；播放时点一下胶囊上的歌词文字即可收起，也可用右键菜单或详情卡开关）" Margin="0,4,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkOnlineLyrics" Style="{StaticResource CheckStyle}" Content="本地找不到 .lrc 时，自动从公开歌词库（LRCLIB / 网易云音乐）联网匹配并缓存" Margin="0,2,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkAutoChorus" Style="{StaticResource CheckStyle}" Content="高潮智能推断（无 [chorus:] 标记时按重复副歌自动估算高潮段）" Margin="0,2,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkShowWave" Style="{StaticResource CheckStyle}" Content="启用音乐律动特效（跟随前奏 / 间奏 / 尾奏 / 高潮自动调节幅度；只有展开详情且正在播放才逐帧绘制）" Margin="0,4,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+
+                                    <TextBlock Text="律动样式（展开灵动岛后可直接点「波形 / 音柱 / 圆点 / 律动关」）" Style="{StaticResource LabelText}" Margin="0,12,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbMediaWave" Style="{StaticResource ChipRadio}" Content="波形" GroupName="MediaStyle" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbMediaBars" Style="{StaticResource ChipRadio}" Content="音柱" GroupName="MediaStyle" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbMediaDots" Style="{StaticResource ChipRadio}" Content="圆点" GroupName="MediaStyle" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbMediaOff" Style="{StaticResource ChipRadio}" Content="关闭律动" GroupName="MediaStyle" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="适配范围：Apple Music、酷狗音乐、网易云音乐、QQ音乐、Spotify、浏览器等所有接入 Windows 系统媒体控制（SMTC）的播放器，不需要账号授权。歌词优先匹配 data\lyrics 里的同名 .lrc（LRC 里写 [chorus:01:12-01:40] 可精确指定高潮段），找不到时联网匹配并缓存在 data\lyrics\auto_cache。说明：浮光岛不采集电脑音频流，律动与高潮是依据歌曲段落、歌词时间轴与重复副歌规律智能计算，并非实时音频频谱——这样最省电、占用最小。" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="网页视频字幕、小窗与最近播放堆叠" Style="{StaticResource SectionTitle}"/>
+                                    <CheckBox x:Name="ChkShowVideoSubtitles" Style="{StaticResource CheckStyle}" Content="同步网页视频字幕到灵动岛（胶囊 / 详情卡；B站、腾讯视频、爱奇艺等自动适配，可随时一键关闭并记住）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkShowInlineVideo" Style="{StaticResource CheckStyle}" Content="把浏览器视频挂到灵动岛上（胶囊动态缩略图 + 详情卡 16:9 岛内小屏，带播放/音量/静音/字幕/回浏览器控制，可切独立小窗）" Margin="0,2,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkEnableMiniVideo" Style="{StaticResource CheckStyle}" Content="允许打开独立视频小窗（实时画面 + 播放/暂停/音量/静音/字幕开关/回浏览器；可拖动、右下角缩放、放大/还原、自动记住位置大小）" Margin="0,2,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkVideoKeepAlive" Style="{StaticResource CheckStyle}" Content="后台续播：浏览器最小化后小窗仍继续显示实时画面（临时让浏览器不可见、鼠标穿透地在后台渲染；收起小窗 / 回到浏览器 / 退出时立即还原）" Margin="0,2,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkShowMediaStack" Style="{StaticResource CheckStyle}" Content="启用应用堆叠：按应用/站点归类（B站、腾讯视频、Apple Music、酷狗…），最多 10 个应用分类，每类保留最近 10 条，点分类查看并切回原窗口" Margin="0,4,0,0" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+
+                                    <TextBlock Text="堆叠布局（详情卡里也能一键切换）" Style="{StaticResource LabelText}" Margin="0,11,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbStackLayoutRow" Style="{StaticResource ChipRadio}" GroupName="StackLayout" Content="横排卡片" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackLayoutList" Style="{StaticResource ChipRadio}" GroupName="StackLayout" Content="竖排列出" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackLayoutCompact" Style="{StaticResource ChipRadio}" GroupName="StackLayout" Content="紧凑胶囊" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="堆叠切换样式" Style="{StaticResource LabelText}" Margin="0,4,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbStackMotionFade" Style="{StaticResource ChipRadio}" GroupName="StackMotion" Content="柔光淡入" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackMotionSlide" Style="{StaticResource ChipRadio}" GroupName="StackMotion" Content="上浮滑入" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackMotionOff" Style="{StaticResource ChipRadio}" GroupName="StackMotion" Content="无动效（最省）" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="最多保留几个应用分类（每个分类固定保留最近 10 条）" Style="{StaticResource LabelText}" Margin="0,4,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbStackMax5" Style="{StaticResource ChipRadio}" GroupName="StackMax" Content="5 个应用" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackMax8" Style="{StaticResource ChipRadio}" GroupName="StackMax" Content="8 个应用" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackMax10" Style="{StaticResource ChipRadio}" GroupName="StackMax" Content="10 个应用（最高）" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="堆叠记录范围" Style="{StaticResource LabelText}" Margin="0,4,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbStackScopeAll" Style="{StaticResource ChipRadio}" GroupName="StackScope" Content="全部媒体" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackScopeBrowser" Style="{StaticResource ChipRadio}" GroupName="StackScope" Content="仅网页视频" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbStackScopeMusic" Style="{StaticResource ChipRadio}" GroupName="StackScope" Content="仅音乐播放器" Margin="0,0,8,6" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="工作方式：字幕只读取网页播放器已经开启并显示的字幕（B站 CC / AI 字幕、腾讯视频、爱奇艺等），不录音、不 OCR、不编造；关闭字幕后仍识别播放窗口与小窗画面，但不再读取字幕。画面使用 Windows Graphics Capture 只抓浏览器视频区域，被其他窗口遮挡时也能实时显示；浏览器最小化时开启「后台续播」可保持小窗实时画面，收起小窗或回到浏览器立即还原窗口。不抓取声音、不上传任何数据。堆叠只在本机 data\media_stack.json 保存应用分类、最近 10 条元数据与小封面，分享包里不会包含这个文件。" Style="{StaticResource HintText}" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="媒体快捷控制" Style="{StaticResource SectionTitle}"/>
+                                    <CheckBox x:Name="ChkAllowQuickJump" Style="{StaticResource CheckStyle}" Content="允许媒体卡跳回 Edge / 播放器，并使用音量与停止控制" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <TextBlock Text="媒体卡出现「回到 Edge / 播放器」「音量 − / +」「停止」按钮，便于切走视频或音乐后回到原窗口。此开关与消息通知无关；消息通知与回复模块已彻底移除。" Style="{StaticResource HintText}" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============ 设备与动效 ============ -->
+                        <StackPanel x:Name="PanelDevices" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="已配对蓝牙设备" Style="{StaticResource SectionTitle}"/>
+                                        <Button x:Name="BtnRefreshDevices" Style="{StaticResource GhostButton}" Content="刷新状态" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" Click="BtnRefreshDevices_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtBtInfo" Text="正在读取…" Style="{StaticResource HintText}" Margin="0,0,0,8"/>
+                                    <ItemsControl x:Name="DevicesPairedList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource ChipBrush}" CornerRadius="11" Padding="12,8" Margin="0,0,0,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,9,0">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                                            <Setter Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,2,0,0">
+                                                                <Run Text="{Binding Subtitle, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding ConnectionText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Source, Mode=OneWay}"/>
+                                                            </TextBlock>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2" Text="{Binding ToastBattery}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="PairedEmpty" Text="还没有发现已配对的耳机 / 手柄 / 鼠标 / 键盘。请先在 Windows「设置 → 蓝牙和设备」中配对。" Style="{StaticResource HintText}" Visibility="Collapsed"/>
+                                    <TextBlock Text="支持范围：HONOR / HUAWEI / 荣耀亲选（私有 SPP 电量：左 / 右 / 仓）、Sony WH/WF/INZONE（MDR 协议）、AirPods / AirPods Pro / Max（Apple 广播电量：左 / 右 / 仓）、Xbox 手柄 / DualSense / ROG / 罗技 / 键盘（BLE GATT 标准电量，读不到时显示已连接）、以及其它标准蓝牙外设。" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="连接动效预览" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="点一下即可在屏幕顶部预览对应设备连接时的灵动岛动效，不会影响真实设备连接。" Style="{StaticResource HintText}" Margin="0,0,0,12"/>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource GhostButton}" Content="荣耀夹式耳机" Tag="earbuds" Margin="0,0,8,8" Click="Preview_Click"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="AirPods Pro 2" Tag="airpods" Margin="0,0,8,8" Click="Preview_Click"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="Sony XM6 头戴" Tag="headphones" Margin="0,0,8,8" Click="Preview_Click"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="DualSense 手柄" Tag="controller" Margin="0,0,8,8" Click="Preview_Click"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="ROG 无线鼠标" Tag="mouse" Margin="0,0,8,8" Click="Preview_Click"/>
+                                        <Button Style="{StaticResource GhostButton}" Content="蓝牙键盘" Tag="keyboard" Margin="0,0,8,8" Click="Preview_Click"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="动效只在连接瞬间播放一次，静止时不运行逐帧动画；因此几乎不占用 CPU / GPU。" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============ 更新与版本 ============ -->
+                        <StackPanel x:Name="PanelUpdate" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtCurrentVer" Text="当前版本 v1.4" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock x:Name="TxtVersionSub" Text="原生 WPF 应用 · 体积小、占用低" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <Button x:Name="BtnCheckUpdate" Style="{StaticResource PrimaryButton}" Content="检查更新" HorizontalAlignment="Right" VerticalAlignment="Center" Click="BtnCheckUpdate_Click"/>
+                                    </Grid>
+                                    <TextBlock x:Name="TxtUpdateStatus" Text="未检查更新。" Style="{StaticResource HintText}" Margin="0,10,0,0"/>
+
+                                    <TextBlock Text="自动更新源（留空 = 内置官方 GitHub 源）" Style="{StaticResource LabelText}" Margin="0,14,0,6"/>
+                                    <TextBox x:Name="TxtFeedUrl" Style="{StaticResource InputBox}" TextChanged="TxtFeedUrl_TextChanged" ToolTip="更新源 JSON 地址；留空即使用内置官方源（GitHub 仓库的 update-feed.json）"/>
+                                    <TextBlock Text="更新源是一个 JSON：{ &quot;version&quot;: &quot;1.4.1&quot;, &quot;url&quot;: &quot;更新包直链.zip&quot;, &quot;sha256&quot;: &quot;校验值&quot;, &quot;notes&quot;: &quot;更新说明&quot; }。留空即用内置官方源（GitHub），也可换自己的地址；发现新版本时会在灵动岛提醒，点一下即可下载、校验并安装（data\ 个人数据保留）。" Style="{StaticResource HintText}" Margin="0,6,0,0"/>
+                                    <CheckBox x:Name="ChkUpdateOnStart" Style="{StaticResource CheckStyle}" Content="启动时检查更新（内置官方源无需填写；默认走下方更新检查模式）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <TextBlock Text="启动自动更新模式" Style="{StaticResource LabelText}" Margin="0,10,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbUpdManual" Style="{StaticResource ChipRadio}" GroupName="UpdMode" Content="手动检查 / 导入更新包" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbUpdNotify" Style="{StaticResource ChipRadio}" GroupName="UpdMode" Content="启动检查并在发现新版时灵动岛提醒（点提醒立即下载安装）" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbUpdAuto" Style="{StaticResource ChipRadio}" GroupName="UpdMode" Content="启动自动下载并安装更新（遵循下方保留/覆盖策略）" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+
+                                    <TextBlock Text="更新方式" Style="{StaticResource LabelText}" Margin="0,14,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbPolicyKeep" Style="{StaticResource ChipRadio}" GroupName="Policy" Content="保留旧版本（推荐，可随时回滚）" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPolicyOverwrite" Style="{StaticResource ChipRadio}" GroupName="Policy" Content="覆盖旧版本（删除旧版腾出空间）" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button x:Name="BtnImportZip" Style="{StaticResource GhostButton}" Content="导入更新包 (.zip)…" Click="BtnImportZip_Click"/>
+                                        <TextBlock Text="也可以选择「保留」：1.0 与 2.0 并存，互不影响；设置、DIY 图片与壁纸匹配保存在 data\，升级不会丢。" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="10,0,0,0" MaxWidth="480"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="已安装版本" Style="{StaticResource SectionTitle}"/>
+                                    <StackPanel x:Name="VersionsPanel"/>
+                                    <TextBlock Text="版本目录结构：根目录「浮光岛.exe」是极小的启动器，按 current.txt 启动 versions\ 下对应版本；切换版本会重启应用，用户数据与版本完全分离。" Style="{StaticResource HintText}" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============ 屏幕使用 ============ -->
+                        <StackPanel x:Name="PanelUsage">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="屏幕使用时间（本地统计）" Style="{StaticResource SectionTitle}"/>
+                                            <TextBlock Text="只在本机聚合记录活跃时长、前台应用名与应用分类；不截屏、不记按键、不保存窗口标题或网页内容。" Style="{StaticResource HintText}" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                                            <Button x:Name="BtnUsageRefresh" Style="{StaticResource GhostButton}" Content="刷新统计" Click="BtnUsageRefresh_Click" Margin="0,0,8,0"/>
+                                            <Button x:Name="BtnUsageClear" Style="{StaticResource GhostButton}" Content="清空记录" Click="BtnUsageClear_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox x:Name="ChkEnableScreenUsage" Style="{StaticResource CheckStyle}" Content="启用本地屏幕使用时间统计（每 5 秒低占用采样；空闲超过 75 秒自动暂停计时，不统计挂机时间）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+
+                                    <UniformGrid Columns="4" Margin="0,12,0,0">
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="13,10" Margin="0,0,8,0">
+                                            <StackPanel>
+                                                <TextBlock Text="今日屏幕活跃" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsageTodayTotal" Text="0 分钟" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="13,10" Margin="0,0,8,0">
+                                            <StackPanel>
+                                                <TextBlock Text="今日首次活跃" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsageTodayFirst" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="13,10" Margin="0,0,8,0">
+                                            <StackPanel>
+                                                <TextBlock Text="今日最后活跃" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsageTodayLast" Text="—" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="13,10">
+                                            <StackPanel>
+                                                <TextBlock Text="今日最常做" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsageTodayTop" Text="—" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,7,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                    <TextBlock x:Name="TxtUsageTodayDetail" Text="正在读取本地统计…" Style="{StaticResource HintText}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="灵动岛前排与可视化 DIY（v1.4）" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="打开灵动岛默认停在「屏幕」页，不进设置就能看星环、24h 曲线、热力扇图和 Token 用量。" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                    <CheckBox x:Name="ChkPillShowUsage" Style="{StaticResource CheckStyle}" Content="在灵动岛胶囊上显示今日屏幕用时小标（播放音乐/视频时自动隐藏不挤歌名）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <TextBlock Text="灵动岛展开后的默认首页" Style="{StaticResource LabelText}" Margin="0,8,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbHomeUsage" Style="{StaticResource ChipRadio}" GroupName="DetailHomeTab" Tag="usage" Content="屏幕（默认）" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHomeStudy" Style="{StaticResource ChipRadio}" GroupName="DetailHomeTab" Tag="study" Content="学习" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHomePet" Style="{StaticResource ChipRadio}" GroupName="DetailHomeTab" Tag="pet" Content="灵宠" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHomeMedia" Style="{StaticResource ChipRadio}" GroupName="DetailHomeTab" Tag="media" Content="媒体" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbHomeDaily" Style="{StaticResource ChipRadio}" GroupName="DetailHomeTab" Tag="daily" Content="日常" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="默认图表（在灵动岛里也能随时一键切换）" Style="{StaticResource LabelText}" Margin="0,6,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbChartRing" Style="{StaticResource ChipRadio}" GroupName="UsageChartKind" Tag="ring" Content="分类星环" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbChartHourly" Style="{StaticResource ChipRadio}" GroupName="UsageChartKind" Tag="hourly" Content="24h 曲线" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbChartHeat" Style="{StaticResource ChipRadio}" GroupName="UsageChartKind" Tag="heat" Content="热力色扇" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbChartBars" Style="{StaticResource ChipRadio}" GroupName="UsageChartKind" Tag="bars" Content="应用排行条形" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="图表配色" Style="{StaticResource LabelText}" Margin="0,6,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbPalAurora" Style="{StaticResource ChipRadio}" GroupName="UsagePaletteG" Tag="aurora" Content="极光" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPalSunset" Style="{StaticResource ChipRadio}" GroupName="UsagePaletteG" Tag="sunset" Content="落日" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPalMint" Style="{StaticResource ChipRadio}" GroupName="UsagePaletteG" Tag="mint" Content="薄荷" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPalSakura" Style="{StaticResource ChipRadio}" GroupName="UsagePaletteG" Tag="sakura" Content="樱花" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPalMono" Style="{StaticResource ChipRadio}" GroupName="UsagePaletteG" Tag="mono" Content="雾灰" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="LblUsageGoal" Text="每日屏幕时长目标 8 小时" Style="{StaticResource LabelText}" Margin="0,8,0,4"/>
+                                    <Slider x:Name="SliderUsageGoal" Minimum="2" Maximum="16" Value="8" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="UsageGoal_ValueChanged"/>
+                                    <TextBlock x:Name="LblGlass" Text="玻璃通透度 35%" Style="{StaticResource LabelText}" Margin="0,8,0,4"/>
+                                    <Slider x:Name="SliderGlass" Minimum="0.1" Maximum="0.8" Value="0.35" ValueChanged="Glass_ValueChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="周期统计与热力日历" Style="{StaticResource SectionTitle}"/>
+                                    <WrapPanel Margin="0,6,0,8">
+                                        <RadioButton x:Name="RbUsageToday" Style="{StaticResource ChipRadio}" GroupName="UsagePeriod" Content="今日" Tag="today" Margin="0,0,8,0" Checked="UsagePeriod_Checked"/>
+                                        <RadioButton x:Name="RbUsageWeek" Style="{StaticResource ChipRadio}" GroupName="UsagePeriod" Content="本周" Tag="week" Margin="0,0,8,0" Checked="UsagePeriod_Checked"/>
+                                        <RadioButton x:Name="RbUsageMonth" Style="{StaticResource ChipRadio}" GroupName="UsagePeriod" Content="本月" Tag="month" Margin="0,0,8,0" Checked="UsagePeriod_Checked"/>
+                                        <RadioButton x:Name="RbUsageYear" Style="{StaticResource ChipRadio}" GroupName="UsagePeriod" Content="今年" Tag="year" Margin="0,0,8,0" Checked="UsagePeriod_Checked"/>
+                                    </WrapPanel>
+                                    <UniformGrid Columns="4" Margin="0,2,0,0">
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="12,9" Margin="0,0,8,0">
+                                            <StackPanel>
+                                                <TextBlock x:Name="LblUsagePeriodTotal" Text="累计活跃" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsagePeriodTotal" Text="0 分钟" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="12,9" Margin="0,0,8,0">
+                                            <StackPanel>
+                                                <TextBlock Text="活跃日均" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsagePeriodAvg" Text="—" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="12,9" Margin="0,0,8,0">
+                                            <StackPanel>
+                                                <TextBlock Text="活跃天数" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsagePeriodDays" Text="0 天" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="12,9">
+                                            <StackPanel>
+                                                <TextBlock Text="最投入一天" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                                <TextBlock x:Name="TxtUsagePeriodPeak" Text="—" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                    <TextBlock x:Name="TxtUsagePeriodSummary" Text="" Style="{StaticResource HintText}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+
+                                    <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="12,10" Margin="0,10,0,0">
+                                        <StackPanel>
+                                            <TextBlock x:Name="TxtUsageHeatTitle" Text="热力日历（颜色越深，活跃时间越长）" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            <Grid x:Name="UsageHeatGrid" Margin="0,8,0,0" HorizontalAlignment="Left"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                                                <TextBlock Text="少" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                <Border Width="12" Height="12" CornerRadius="3" Background="{DynamicResource BorderSoftBrush}" Margin="0,0,4,0"/>
+                                                <Border x:Name="HeatLegend1" Width="12" Height="12" CornerRadius="3" Background="{DynamicResource AccentBrush}" Opacity="0.22" Margin="0,0,4,0"/>
+                                                <Border x:Name="HeatLegend2" Width="12" Height="12" CornerRadius="3" Background="{DynamicResource AccentBrush}" Opacity="0.42" Margin="0,0,4,0"/>
+                                                <Border x:Name="HeatLegend3" Width="12" Height="12" CornerRadius="3" Background="{DynamicResource AccentBrush}" Opacity="0.68" Margin="0,0,4,0"/>
+                                                <Border x:Name="HeatLegend4" Width="12" Height="12" CornerRadius="3" Background="{DynamicResource AccentBrush}" Opacity="0.95" Margin="0,0,6,0"/>
+                                                <TextBlock Text="多（单位：分钟；空白格=无记录）" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="时间都花在什么地方" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="基于活跃时段的前台应用采样，按「活动分类」和「具体应用」拆分占比。" Style="{StaticResource HintText}" Margin="0,4,0,10"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="24"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="按活动分类" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                            <StackPanel x:Name="UsageCategoryBars"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="按应用" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                                            <StackPanel x:Name="UsageAppBars"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="周期画像与评测" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock x:Name="TxtUsageProfileTitle" Text="画像正在生成…" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="TxtUsageProfileText" Text="免 Key 本地画像会基于当前选中的周期自动生成。" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" LineHeight="21" Margin="0,6,0,0"/>
+                                    <TextBlock x:Name="TxtUsageProfileSource" Text="免 Key 本地画像仅基于应用分类与活跃时长做趣味归纳，不是人格或心理测评；记录保存在 data\screen_usage.json，不会自动上传。" Style="{StaticResource HintText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+                                    <Border Height="1" Background="{DynamicResource BorderSoftBrush}" Margin="0,12,0,10"/>
+                                    <TextBlock Text="可选：接入自定义 OpenAI 兼容 API 生成更丰富的评测（默认不用，免 Key 也能用；仅当你点按钮时才发送聚合分钟数，不发送窗口标题、网页内容或截图）" Style="{StaticResource LabelText}" TextWrapping="Wrap"/>
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.5*"/>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="1*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="API 地址（OpenAI / DeepSeek 等兼容 /v1 地址）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtUsageApiUrl" Style="{StaticResource InputBox}" Margin="0,5,0,0" ToolTip="例如 https://api.openai.com/v1 或 https://api.deepseek.com/v1；留空则只用本地免 Key 画像"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                            <TextBlock Text="API Key（只保存在本机 settings.json）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtUsageApiKey" Style="{StaticResource InputBox}" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="模型名" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtUsageApiModel" Style="{StaticResource InputBox}" Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button x:Name="BtnUsageSaveApi" Style="{StaticResource GhostButton}" Content="保存 API 设置" Click="BtnUsageSaveApi_Click"/>
+                                        <Button x:Name="BtnUsageProfileLocal" Style="{StaticResource GhostButton}" Content="重新生成本地画像" Click="BtnUsageProfileLocal_Click" Margin="8,0,0,0"/>
+                                        <Button x:Name="BtnUsageProfileApi" Style="{StaticResource PrimaryButton}" Content="用 API 生成评测" Click="BtnUsageProfileApi_Click" Margin="8,0,0,0"/>
+                                        <TextBlock x:Name="TxtUsageApiStatus" Text="当前：免 Key 本地画像" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ============ 灵宠与 Token（v1.4） ============ -->
+                        <StackPanel x:Name="PanelPet" Visibility="Collapsed">
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="内嵌小灵宠与 DIY" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="住在灵动岛里的小家伙：6 只原创萌宠任选，也能上传你喜欢的图片做头像（抠图贴纸 / 圆徽章 / 圆角卡片），摸头、投喂、跳舞、分享心情都可以。" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                    <CheckBox x:Name="ChkPetEnabled" Style="{StaticResource CheckStyle}" Content="启用内嵌小灵宠" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkPetShowInPill" Style="{StaticResource CheckStyle}" Content="在灵动岛胶囊右侧显示灵宠小头像（点一下直接进灵宠页互动）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <CheckBox x:Name="ChkPetAnimations" Style="{StaticResource CheckStyle}" Content="开启可爱动作动画（关闭后完全静止最省电；且灵宠页收起时始终不跑动画）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <TextBlock Text="灵宠昵称（支持中英文，最长 12 字）" Style="{StaticResource LabelText}" Margin="0,8,0,4"/>
+                                    <TextBox x:Name="TxtPetNickname" Style="{StaticResource InputBox}" MaxLength="12" LostFocus="Setting_Changed"/>
+                                    <TextBlock Text="内置萌宠形象" Style="{StaticResource LabelText}" Margin="0,8,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbPetCat" Style="{StaticResource ChipRadio}" GroupName="PetSpeciesG" Tag="cat" Content="奶油橘猫" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetBlue" Style="{StaticResource ChipRadio}" GroupName="PetSpeciesG" Tag="blue" Content="蓝色圆宝" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetShiba" Style="{StaticResource ChipRadio}" GroupName="PetSpeciesG" Tag="shiba" Content="柴犬团子" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetBunny" Style="{StaticResource ChipRadio}" GroupName="PetSpeciesG" Tag="bunny" Content="草莓垂耳兔" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetPanda" Style="{StaticResource ChipRadio}" GroupName="PetSpeciesG" Tag="panda" Content="小熊猫" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetPenguin" Style="{StaticResource ChipRadio}" GroupName="PetSpeciesG" Tag="penguin" Content="企鹅嘟嘟" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="性格（影响说话语气与安慰方式）" Style="{StaticResource LabelText}" Margin="0,6,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbPetP1" Style="{StaticResource ChipRadio}" GroupName="PetPersG" Tag="软萌" Content="软萌" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetP2" Style="{StaticResource ChipRadio}" GroupName="PetPersG" Tag="元气" Content="元气" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetP3" Style="{StaticResource ChipRadio}" GroupName="PetPersG" Tag="傲娇" Content="傲娇" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbPetP4" Style="{StaticResource ChipRadio}" GroupName="PetPersG" Tag="理智" Content="理智" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="配饰" Style="{StaticResource LabelText}" Margin="0,6,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbAccNone" Style="{StaticResource ChipRadio}" GroupName="PetAccG" Tag="none" Content="无配饰" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbAccBow" Style="{StaticResource ChipRadio}" GroupName="PetAccG" Tag="bow" Content="蝴蝶结" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbAccCrown" Style="{StaticResource ChipRadio}" GroupName="PetAccG" Tag="crown" Content="小皇冠" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbAccGlasses" Style="{StaticResource ChipRadio}" GroupName="PetAccG" Tag="glasses" Content="眼镜" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbAccBerry" Style="{StaticResource ChipRadio}" GroupName="PetAccG" Tag="berry" Content="草莓" Checked="Setting_Changed"/>
+                                        <RadioButton x:Name="RbAccStar" Style="{StaticResource ChipRadio}" GroupName="PetAccG" Tag="star" Content="星星" Checked="Setting_Changed"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="LblPetScale" Text="灵宠体型 1.00x" Style="{StaticResource LabelText}" Margin="0,8,0,4"/>
+                                    <Slider x:Name="SliderPetScale" Minimum="0.75" Maximum="1.3" Value="1" ValueChanged="PetScale_ValueChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="自定义图片头像 DIY 与用途说明" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock x:Name="TxtPetCustomPath" Text="尚未导入图片" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <Button x:Name="BtnPickPetImage" Style="{StaticResource PrimaryButton}" Content="选择图片做灵宠头像…" Click="BtnPickPetImage_Click" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+                                    <CheckBox x:Name="ChkPetUseCustom" Style="{StaticResource CheckStyle}" Content="使用自定义头像（取消勾选即切回上方选择的内置萌宠）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <TextBlock Text="头像样式（已导入过图片时可随时切换，按原图重新生成不损画质）" Style="{StaticResource LabelText}" TextWrapping="Wrap" Margin="0,8,0,6"/>
+                                    <WrapPanel>
+                                        <RadioButton x:Name="RbPetModeSticker" Style="{StaticResource ChipRadio}" GroupName="PetCustomModeG" Tag="sticker" Content="抠图贴纸" Checked="PetCustom_Changed"/>
+                                        <RadioButton x:Name="RbPetModeBadge" Style="{StaticResource ChipRadio}" GroupName="PetCustomModeG" Tag="badge" Content="圆徽章" Checked="PetCustom_Changed"/>
+                                        <RadioButton x:Name="RbPetModeCard" Style="{StaticResource ChipRadio}" GroupName="PetCustomModeG" Tag="card" Content="圆角卡片" Checked="PetCustom_Changed"/>
+                                    </WrapPanel>
+                                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="12,10" Margin="0,12,0,0" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1">
+                                        <TextBlock TextWrapping="Wrap" FontSize="11.5" LineHeight="19" Foreground="{DynamicResource TextSecondaryBrush}" Text="个人学习与娱乐用途 · 不用于商业用途：内置形象与自定义角色图片均仅供你个人学习和桌面娱乐。若使用他人创作的动漫/游戏角色或人物照片，请尊重原作者版权与肖像权，不要用于售卖、商业宣传、直播带货等商业用途；图片只保存在本机 data\pet 目录。"/>
+                                    </Border>
+                                    <Button Style="{StaticResource GhostButton}" Content="打开灵动岛陪灵宠玩" HorizontalAlignment="Left" Margin="0,12,0,0" Click="BtnOpenIslandPet_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="灵宠对话 API（可选）与 Token 账本护栏" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Text="默认免 Key 本地对话：安慰心情、查今日天气穿衣、电脑使用与护眼建议、报今日 Token 消耗都在本地完成，0 Token。只有主动开启下方 API 对话后才会调用模型、消耗 Token。" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                                    <CheckBox x:Name="ChkPetUseApi" Style="{StaticResource CheckStyle}" Content="开启灵宠 API 对话（会消耗你配置的模型 API 额度，并按 Token 记账）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.4*"/>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="1*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <TextBlock Text="API 地址（留空沿用全局）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtPetApiUrl" Style="{StaticResource InputBox}" Margin="0,5,0,0" LostFocus="PetApiText_LostFocus" ToolTip="例如 https://api.deepseek.com/v1；留空自动使用下方「屏幕使用」里配置的全局 API"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                                            <TextBlock Text="API Key（留空沿用全局）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtPetApiKey" Style="{StaticResource InputBox}" Margin="0,5,0,0" LostFocus="PetApiText_LostFocus"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="模型名（可留空）" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtPetApiModel" Style="{StaticResource InputBox}" Margin="0,5,0,0" LostFocus="PetApiText_LostFocus"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                        <Button x:Name="BtnSavePetApi" Style="{StaticResource GhostButton}" Content="保存灵宠 API 与预算" Click="BtnSavePetApi_Click"/>
+                                        <TextBlock x:Name="TxtPetApiStatus" Text="当前：免 Key 本地对话" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <Border Height="1" Background="{DynamicResource BorderSoftBrush}" Margin="0,14,0,10"/>
+                                    <CheckBox x:Name="ChkTokenNotifyOnUse" Style="{StaticResource CheckStyle}" Content="每次 API 调用后在灵动岛弹出「本次消耗 +xxx tokens」小提醒（2.4 秒自动消失）" Checked="Setting_Changed" Unchecked="Setting_Changed"/>
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1*"/>
+                                            <ColumnDefinition Width="1*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="每日 Token 预算上限（0 = 不限制）" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtTokenBudget" Style="{StaticResource InputBox}" Margin="0,4,0,0" LostFocus="TokenField_LostFocus"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="参考单价（元 / 百万 tokens，0 = 不算钱）" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                            <TextBox x:Name="TxtTokenPrice" Style="{StaticResource InputBox}" Margin="0,4,0,0" LostFocus="TokenField_LostFocus"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock x:Name="LblTokenEstimate" Text="" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                    <TextBlock Text="预算护栏：每次 API 请求前都会预估消耗并核对今日累计；超过预算会弹窗询问你「本次是否继续」，只有你点了同意才会联网扣费。所有 Token 记录只存在本机 data\ 目录，绝不打包进分享包。" Style="{StaticResource HintText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel x:Name="PanelApi" Visibility="Collapsed"/>
+                        <StackPanel x:Name="PanelGamepad" Visibility="Collapsed"/>
+                    </Grid>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 底栏 -->
+            <Border Grid.Row="2" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource SideBrush}">
+                <Grid Margin="24,0,22,0">
+                    <TextBlock Text="修改即时生效并自动保存 · 设置与数据都在 data\ 目录" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button x:Name="BtnOpenFolder" Style="{StaticResource GhostButton}" Content="打开安装目录" Margin="0,0,8,0" Click="BtnOpenFolder_Click"/>
+                        <Button x:Name="BtnDone" Style="{StaticResource PrimaryButton}" Content="完成" Width="92" Click="BtnDone_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
